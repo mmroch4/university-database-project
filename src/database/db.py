@@ -28,7 +28,7 @@ def init_db_command():
     with current_app.open_resource(CONFIG.SCHEMA_FILE) as f:
         get_db().executescript(f.read().decode())
 
-    click.echo("Database initialized.")
+    click.echo("✅ Database initialized.")
 
 
 @click.command("seed-db")
@@ -36,7 +36,7 @@ def seed_db_command():
     with current_app.open_resource(CONFIG.SEED_FILE) as f:
         get_db().executescript(f.read().decode())
 
-    click.echo("Database seeded.")
+    click.echo("✅ Database seeded.")
 
 
 def init_app(app):
