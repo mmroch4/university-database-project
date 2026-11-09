@@ -1,24 +1,27 @@
 from flask import Blueprint, redirect, render_template, request, url_for
 
-from .. import db
+from ..database import db
 
 routes = Blueprint("users", __name__)
 
 
-@routes.route("/", methods=["GET", "POST"])         
+@routes.route("/", methods=["GET", "POST"])
 def index():
     conn = db.get_db()
     erro = None
     if request.method == "POST":
         try:
-            conn.execute("INSERT INTO users (username) VALUES (?)",
-                         (request.form["username"].strip(),))
+            conn.execute(
+                "INSERT INTO users (username) VALUES (?)",
+                (request.form["username"].strip(),),
+            )
             conn.commit()
-            return redirect(url_for("users.index"))   # ← era url_for("index")
-        except conn.IntegrityError: 
+            return redirect(url_for("users.index"))  # ← era url_for("index")
+        except conn.IntegrityError:
             erro = "Esse username já existe."
     users = conn.execute("SELECT id, username FROM users ORDER BY username").fetchall()
     return render_template("index.html", users=users, erro=erro)
+
 
 @routes.get("/users/<int:uid>")
 def detail(uid):

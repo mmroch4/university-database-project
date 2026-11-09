@@ -3,12 +3,17 @@ import sqlite3
 import click
 from flask import current_app, g
 
+from .. import config as CONFIG
+
 
 def get_db():
     if "db" not in g:
         g.db = sqlite3.connect(current_app.config["DATABASE"])
-        g.db.row_factory = sqlite3.Row  # rows behave like dicts
+        # rows behave like dicts instead of tuples
+        g.db.row_factory = sqlite3.Row
+        # enable foreign key validation
         g.db.execute("PRAGMA foreign_keys = ON")
+
     return g.db
 
 
@@ -20,11 +25,22 @@ def close_db(e=None):
 
 @click.command("init-db")
 def init_db_command():
-    with current_app.open_resource("schema.sql") as f:
+    with current_app.open_resource(CONFIG.SCHEMA_FILE) as f:
         get_db().executescript(f.read().decode())
+
     click.echo("Database initialized.")
+
+
+@click.command("seed-db")
+def seed_db_command():
+    with current_app.open_resource(CONFIG.SEED_FILE) as f:
+        get_db().executescript(f.read().decode())
+
+    click.echo("Database seeded.")
 
 
 def init_app(app):
     app.teardown_appcontext(close_db)
+
     app.cli.add_command(init_db_command)
+    app.cli.add_command(seed_db_command)

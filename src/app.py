@@ -1,7 +1,7 @@
 from flask import Flask
 
 from . import config as CONFIG
-from . import db
+from .database import db
 from .routes import users
 
 app = Flask(__name__)

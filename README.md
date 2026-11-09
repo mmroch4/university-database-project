@@ -10,8 +10,9 @@ source .venv/bin/activate      # Windows: .venv\Scripts\activate
 # 2. Instalar as dependências
 pip install -r requirements.txt
 
-# 3. Criar a base de dados
+# 3. Criar a base de dados (e, opcionalmente, inserir dados de teste)
 flask --app src.app init-db
+flask --app src.app seed-db
 
 # 4. Iniciar o servidor
 flask --app src.app run --debug
