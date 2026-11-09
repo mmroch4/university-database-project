@@ -1,0 +1,32 @@
+{% extends "base.html" %} {% block content %}
+<h1>Utilizadores</h1>
+
+<form method="post">
+    <input name="username" placeholder="Username" required />
+    <button type="submit">Adicionar</button>
+</form>
+{% if erro %}
+<p><mark>{{ erro }}</mark></p>
+{% endif %}
+
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Username</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for u in users %}
+        <tr>
+            <td>{{ u.id }}</td>
+            <td>{{ u.username }}</td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="2">Ainda não há utilizadores.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

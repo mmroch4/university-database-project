@@ -1,0 +1,22 @@
+# Projeto
+
+## Como rodar
+
+```bash
+# 1. Criar e ativar o ambiente virtual
+python3 -m venv .venv
+source .venv/bin/activate      # Windows: .venv\Scripts\activate
+
+# 2. Instalar as dependências
+pip install -r requirements.txt
+
+# 3. Criar a base de dados
+flask --app src.app init-db
+
+# 4. Iniciar o servidor
+flask --app src.app run --debug
+```
+
+Os comandos devem ser executados na raiz do projeto (fora da pasta `src/`).
+
+A aplicação fica disponível em http://127.0.0.1:5000.
