@@ -21,3 +21,8 @@ flask --app src.app run --debug
 Os comandos devem ser executados na raiz do projeto (fora da pasta `src/`).
 
 A aplicação fica disponível em http://127.0.0.1:5000.
+
+## Dependências
+
+- o openpyxl serve para o script de conversão de .xlsx em seed.sql
+- pypika para o script de conversão do .xlsx em seed.sql
