@@ -6,6 +6,8 @@ SEED_FILE_PATH = "src/database/seed.sql"
 
 
 def get_sites_insertion_sql(data: pandas.DataFrame):
+    
+    """
     order = [
         ("unique_number", "unique_number"),
         ("id_no", "id_no"),
@@ -64,6 +66,9 @@ def get_sites_insertion_sql(data: pandas.DataFrame):
         sql += str(Query.into(table).columns(*sqlColsOrder).insert(*row)) + ";\n"
 
     return sql
+    """
+
+    return ""
 
 
 def convert_dataset_to_seed_file():

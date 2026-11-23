@@ -1,36 +1,97 @@
-DROP TABLE IF EXISTS sites;
+CREATE TABLE SITE (
+    UniqNum INTEGER PRIMARY KEY,
+    Name    TEXT    NOT NULL,
+    Desc    TEXT    NOT NULL,
+    Just    TEXT,
+    Lat     REAL    NOT NULL
+                    CHECK ( -180 < Lat AND
+                           Lat < 180),
+    Long    REAL    NOT NULL
+                    CHECK ( -180 < Long AND
+                           Long < 180),
+    Area    REAL    NOT NULL
+                    CHECK (Area > 0),
+    DateIn  DATE    NOT NULL
+);
 
-CREATE TABLE sites (
-    unique_number   INTEGER UNIQUE NOT NULL,
-    id_no           INTEGER NOT NULL,
-    rev_bis         TEXT,
-    name_en         TEXT,
-    short_description_en    TEXT,
-    justification_en        TEXT,
-    date_inscribed          INTEGER NOT NULL,
-    secondary_dates         TEXT, /* ATUALIZAR: TRATA-SE DE UMA NOVA TABELA COM DIVERSAS ENTRADAS PARA O MESMO SITE */
-    danger  INTEGER NOT NULL,
-    date_end REAL, /* CONVERTER PARA INTEIRO */
-    danger_list TEXT,
-    longitude REAL,
-    latitude REAL,
-    area_hectares REAL,
-    C1 INTEGER NOT NULL,
-    C2 INTEGER NOT NULL,
-    C3 INTEGER NOT NULL,
-    C4 INTEGER NOT NULL,
-    C5 INTEGER NOT NULL,
-    C6 INTEGER NOT NULL,
-    N7 INTEGER NOT NULL,
-    N8 INTEGER NOT NULL,
-    N9 INTEGER NOT NULL,
-    N10 INTEGER NOT NULL,
-    criteria_txt TEXT NOT NULL,
-    category TEXT, /* ATUALIZAR: TRATA-SE DE UMA NOVA TABELA COM MULTIPLAS ENTRADAS PARA A MESMA LINHA */
-    category_short TEXT, /* ATUALIZAR: TRATA-SE DE UMA NOVA TABELA COM MULTIPLAS ENTRADAS PARA A MESMA LINHA */
-    states_name_en TEXT, /* ATUALIZAR: TRATA-SE DE UMA NOVA TABELA COM MULTIPLAS ENTRADAS PARA A MESMA LINHA */
-    region_en TEXT, /* ATUALIZAR: TRATA-SE DE UMA NOVA TABELA COM MULTIPLAS ENTRADAS PARA A MESMA LINHA */
-    iso_code  TEXT, /* ATUALIZAR: TRATA-SE DE UMA NOVA TABELA COM MULTIPLAS ENTRADAS PARA A MESMA LINHA */
-    udnp_code TEXT, /* ATUALIZAR: TRATA-SE DE UMA NOVA TABELA COM MULTIPLAS ENTRADAS PARA A MESMA LINHA */
-    transboundary INTEGER NOR NULL
+CREATE TABLE DOSSIER (
+    Site   INTEGER REFERENCES SITE (UniqNum) ON DELETE RESTRICT
+                                             ON UPDATE CASCADE
+                   PRIMARY KEY,
+    IdNo   INTEGER NOT NULL,
+    RevBis TEXT
+);
+
+CREATE TABLE DANGER (
+    Site   INTEGER REFERENCES SITE (UniqNum) ON DELETE RESTRICT
+                                             ON UPDATE CASCADE,
+    Period INTEGER,
+    Start  DATE    NOT NULL,
+    End    DATE    CHECK (END > START),
+    PRIMARY KEY (
+        Site,
+        Period
+    ),
+    CHECK (Start <= End) 
+);
+
+CREATE TABLE SEC_DATE (
+    Site INTEGER REFERENCES SITE (UniqNum) ON DELETE RESTRICT
+                                           ON UPDATE CASCADE
+                 NOT NULL,
+    Date DATE    NOT NULL,
+    PRIMARY KEY (
+        Site,
+        Date
+    )
+);
+
+CREATE TABLE REGION (
+    Id   INTEGER PRIMARY KEY,
+    Name TEXT    NOT NULL
+);
+
+CREATE TABLE COUNTRY (
+    UDNP TEXT    PRIMARY KEY
+                 NOT NULL,
+    Name TEXT    NOT NULL,
+    Reg  INTEGER REFERENCES REGION (Id) ON DELETE RESTRICT
+                                        ON UPDATE CASCADE
+                 NOT NULL
+);
+
+CREATE TABLE ISO (
+    UDNP TEXT REFERENCES COUNTRY (UDNP) ON DELETE RESTRICT
+                                        ON UPDATE CASCADE
+              PRIMARY KEY,
+    ISO  TEXT
+);
+
+CREATE TABLE LOCATED_IN (
+    Site    INTEGER REFERENCES SITE (UniqNum) ON DELETE RESTRICT
+                                              ON UPDATE CASCADE,
+    Country TEXT    REFERENCES COUNTRY (UDNP) ON DELETE RESTRICT
+                                              ON UPDATE CASCADE
+                    NOT NULL,
+    PRIMARY KEY (
+        Site,
+        Country
+    )
+);
+
+CREATE TABLE CRITERION (
+    Num   INTEGER PRIMARY KEY,
+    Type  CHAR    NOT NULL,
+    Descr TEXT    NOT NULL
+);
+
+CREATE TABLE APPLIES_TO (
+    Crit INTEGER REFERENCES CRITERION (Num) ON DELETE RESTRICT
+                                            ON UPDATE CASCADE,
+    Site INTEGER REFERENCES SITE (UniqNum) ON DELETE RESTRICT
+                                           ON UPDATE CASCADE,
+    PRIMARY KEY (
+        Crit,
+        Site
+    )
 );
