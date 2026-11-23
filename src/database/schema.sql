@@ -95,3 +95,31 @@ CREATE TABLE APPLIES_TO (
         Site
     )
 );
+
+CREATE TRIGGER "CheckDanger"
+        BEFORE INSERT
+            ON DANGER
+      FOR EACH ROW
+BEGIN
+    SELECT CASE
+               WHEN iif(EXISTS (
+                            SELECT 1
+                              FROM DANGER d
+                             WHERE d.site = new.site AND
+                                   ( (d.end IS NULL AND
+                                      new.end IS NULL) OR
+                                     (new.start < d.start AND
+                                      (d.start < new.end OR
+                                       new.end IS NULL) ) OR
+                                     (new.start < d.end AND
+                                      (d.end < new.end OR
+                                       new.end IS NULL) ) OR
+                                     (d.start < new.start AND
+                                      (new.start < d.end OR
+                                       d.end IS NULL) ) OR
+                                     (d.start < new.end AND
+                                      (new.end < d.end OR
+                                       d.end IS NULL) ) ) 
+                        ), 1, 0) THEN RAISE(ABORT, 'Overlapping time periods') 
+           END;
+END;
