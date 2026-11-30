@@ -52,11 +52,10 @@ CREATE TABLE REGION (
 );
 
 CREATE TABLE COUNTRY (
-    UDNP TEXT    PRIMARY KEY
-                 NOT NULL,
+    ID   INTEGER PRIMARY KEY,
+    UDNP TEXT    NOT NULL,
     Name TEXT    NOT NULL,
-    Reg  INTEGER REFERENCES REGION (Id) ON DELETE RESTRICT
-                                        ON UPDATE CASCADE
+    Reg  INTEGER REFERENCES REGION (Id) 
                  NOT NULL
 );
 
