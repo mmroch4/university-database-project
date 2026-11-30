@@ -77,7 +77,7 @@ CREATE TABLE ISO (
 CREATE TABLE LOCATED_IN (
     Site    INTEGER REFERENCES SITE (UniqNum) ON DELETE RESTRICT
                                               ON UPDATE CASCADE,
-    Country TEXT    REFERENCES COUNTRY (UDNP) ON DELETE RESTRICT
+    Country TEXT    REFERENCES COUNTRY (ID) ON DELETE RESTRICT
                                               ON UPDATE CASCADE
                     NOT NULL,
     PRIMARY KEY (
