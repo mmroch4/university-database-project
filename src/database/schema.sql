@@ -3,14 +3,12 @@ CREATE TABLE SITE (
     Name    TEXT    NOT NULL,
     Desc    TEXT    NOT NULL,
     Just    TEXT,
-    Lat     REAL    NOT NULL
-                    CHECK ( -180 < Lat AND
+    Lat     REAL    CHECK ( -180 < Lat AND
                            Lat < 180),
-    Long    REAL    NOT NULL
-                    CHECK ( -180 < Long AND
+    Long    REAL    CHECK ( -180 < Long AND
                            Long < 180),
     Area    REAL    NOT NULL
-                    CHECK (Area > 0),
+                    CHECK (Area >= 0),
     DateIn  DATE    NOT NULL
 );
 
@@ -47,15 +45,14 @@ CREATE TABLE SEC_DATE (
 );
 
 CREATE TABLE REGION (
-    Id   INTEGER PRIMARY KEY,
+    ID   INTEGER PRIMARY KEY,
     Name TEXT    NOT NULL
 );
 
 CREATE TABLE COUNTRY (
     ID   INTEGER PRIMARY KEY,
-    UDNP TEXT    NOT NULL,
     Name TEXT    NOT NULL,
-    Reg  INTEGER REFERENCES REGION (Id) 
+    Reg  INTEGER REFERENCES REGION (ID) 
                  NOT NULL
 );
 

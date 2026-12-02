@@ -26,3 +26,7 @@ A aplicação fica disponível em http://127.0.0.1:5000.
 
 - o openpyxl serve para o script de conversão de .xlsx em seed.sql
 - pypika para o script de conversão do .xlsx em seed.sql
+
+## Ferramentas
+
+- [DrawSQL](https://drawsql.app/draw)
