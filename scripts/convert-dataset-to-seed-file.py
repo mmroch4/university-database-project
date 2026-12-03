@@ -154,14 +154,14 @@ def generate_models(data: pandas.DataFrame):
 
         if row.danger == 1:
             raw_danger_periods = row.danger_list.split(" ")
-
+            periods_id = 1
             for i in range(0, len(raw_danger_periods), 2):
                 match raw_danger_periods[i]:
                     case "Y":
                         dangers.append(
                             {
                                 "Site": row.unique_number,
-                                "Period": None,
+                                "Period": periods_id,
                                 "Start": raw_danger_periods[i + 1],
                                 "End": None,
                             }
@@ -173,13 +173,13 @@ def generate_models(data: pandas.DataFrame):
                         dangers.append(
                             {
                                 "Site": row.unique_number,
-                                "Period": int(end) - int(start),
+                                "Period": periods_id,
                                 "Start": start,
                                 "End": end,
                             }
                         )
 
-                i += 2
+                periods_id += 1
 
         if pandas.notna(row.secondary_dates):
             for sec_date in str(row.secondary_dates).split(","):
