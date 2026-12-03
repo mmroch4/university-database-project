@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{{ site.Name }} — Património Mundial{% endblock %}
+{% block content %}
+  <h1>{{ site.Name }}</h1>
+  <p><strong>ID único:</strong> {{ site.UniqNum }}</p>
+  <p><strong>Ano de inscrição:</strong> {{ site.DateIn }}</p>
+  <p><strong>Área:</strong> {{ site.Area }} ha</p>
+  <p><strong>Coordenadas:</strong> {{ site.Lat }}, {{ site.Long }}</p>
+  <div><strong>Descrição:</strong> {{ site.Desc | safe }}</div>
+  {% if site.Just %}
+    <div><strong>Justificação:</strong> {{ site.Just | safe }}</div>
+  {% endif %}
+
+  {% if dossier %}
+    <h2>Dossier</h2>
+    <p>IdNo: {{ dossier.IdNo }}{% if dossier.RevBis %} | RevBis: {{ dossier.RevBis }}{% endif %}</p>
+  {% endif %}
+
+  <h2>Países e Regiões</h2>
+  <ul>
+    {% for p in paises %}
+      <li>
+        <a href="{{ url_for('sites.detail_country', country_id=p.ID) }}">{{ p.Name }}</a>
+        (<a href="{{ url_for('sites.detail_region', region_id=p.RegionID) }}">{{ p.RegionName }}</a>)
+      </li>
+    {% else %}
+      <li>Sem país associado.</li>
+    {% endfor %}
+  </ul>
+
+  <h2>Critérios</h2>
+  <ul>
+    {% for c in criterios %}
+      <li>
+        <a href="{{ url_for('sites.detail_criterion', crit_num=c.Num) }}">Critério {{ c.Num }} ({{ c.Type }})</a>:
+        {{ c.Descr }}
+      </li>
+    {% else %}
+      <li>Sem critérios registados.</li>
+    {% endfor %}
+  </ul>
+
+  <h2>Períodos de Perigo</h2>
+  <ul>
+    {% for d in perigos %}
+      <li>Período {{ d.Period }}: {{ d.Start }} até {{ d.End or "Atualidade" }}</li>
+    {% else %}
+      <li>Sem registo de perigo.</li>
+    {% endfor %}
+  </ul>
+{% endblock %}

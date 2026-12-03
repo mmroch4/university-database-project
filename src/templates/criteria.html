@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Critérios — Património Mundial{% endblock %}
+{% block content %}
+  <h1>Critérios</h1>
+  <ul>
+    {% for c in criteria %}
+      <li>
+        <a href="{{ url_for('sites.detail_criterion', crit_num=c.Num) }}">Critério {{ c.Num }} ({{ c.Type }})</a>
+        — {{ c.Descr }}
+      </li>
+    {% endfor %}
+  </ul>
+{% endblock %}

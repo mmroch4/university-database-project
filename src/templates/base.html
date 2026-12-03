@@ -1,16 +1,37 @@
 <!doctype html>
 <html lang="pt">
-    <head>
-        <meta charset="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>{% block title %}Projeto{% endblock %}</title>
-        <link
-            rel="stylesheet"
-            href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css"
-        />
-        <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
-    </head>
-    <body>
-        <main class="container">{% block content %}{% endblock %}</main>
-    </body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Património Mundial{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='simples.css') }}">
+</head>
+<body>
+  <header>
+    <nav>
+      <a href="{{ url_for('sites.index') }}">Início</a> |
+      <a href="{{ url_for('sites.list_sites') }}">Sítios</a> |
+      <a href="{{ url_for('sites.list_countries') }}">Países</a> |
+      <a href="{{ url_for('sites.list_regions') }}">Regiões</a> |
+      <a href="{{ url_for('sites.list_criteria') }}">Critérios</a> |
+      <a href="{{ url_for('sites.sitios_grandes') }}">Sítios Grandes</a> |
+      <a href="{{ url_for('sites.nome_cathedral') }}">“Cathedral”</a> |
+      <a href="{{ url_for('sites.perigo_2015') }}">Perigo ≥ 2015</a> |
+      <a href="{{ url_for('sites.top_paises') }}">Top Países</a> |
+      <a href="{{ url_for('sites.por_decada') }}">Por Década</a> |
+      <a href="{{ url_for('sites.varios_perigos') }}">Vários Períodos</a>
+    </nav>
+    <hr>
+  </header>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer>
+    <hr>
+    <p>Projeto de Base de Dados &amp; Flask</p>
+  </footer>
+</body>
 </html>

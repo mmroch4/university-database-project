@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{{ titulo }} — Património Mundial{% endblock %}
+{% block content %}
+  <h1>{{ titulo }}</h1>
+  <ul>
+    {% for item in items %}
+      <li>
+        <a href="{{ url_for('sites.detail_site', uniq_num=item.UniqNum) }}">{{ item.Name }}</a>
+        — Inscrição: {{ item.DateIn }} | Área: {{ item.Area }} ha
+      </li>
+    {% endfor %}
+  </ul>
+{% endblock %}

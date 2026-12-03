@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Em Perigo desde 2015{% endblock %}
+
+{% block content %}
+  <h1>Sítios ainda em perigo (início em 2015 ou depois)</h1>
+
+  {% if rows %}
+    <div class="overflow-auto">
+      <table>
+        <thead>
+          <tr>
+            <th>Nome do Sítio</th>
+            <th>Início do Período de Perigo</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+            <tr>
+              <td>{{ row["Name"] }}</td>
+              <td>{{ row["Start"] }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p>Nenhum sítio em perigo encontrado a partir de 2015.</p>
+  {% endif %}
+{% endblock %}

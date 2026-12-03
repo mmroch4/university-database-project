@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Sítios por Década — Património Mundial{% endblock %}
+{% block content %}
+  <h1>Sítios Inscritos por Década</h1>
+  <ul>
+    {% for r in rows %}
+      <li><strong>{{ r.Decada }}s:</strong> {{ r.TotalSites }} sítios</li>
+    {% endfor %}
+  </ul>
+{% endblock %}

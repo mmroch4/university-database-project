@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Sítios com “Cathedral”{% endblock %}
+
+{% block content %}
+  <h1>Sítios cujo nome contém “Cathedral”</h1>
+
+  {% if rows %}
+    <div class="overflow-auto">
+      <table>
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>Ano / Data de Inscrição</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+            <tr>
+              <td>{{ row["Name"] }}</td>
+              <td>{{ row["DateIn"] }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p>Nenhum sítio encontrado com “Cathedral”.</p>
+  {% endif %}
+{% endblock %}

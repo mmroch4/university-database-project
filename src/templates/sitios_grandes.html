@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Sítios Grandes (1980–1985){% endblock %}
+
+{% block content %}
+  <h1>Sítios inscritos entre 1980 e 1985 (&gt; 1 000 000 ha)</h1>
+
+  {% if rows %}
+    <div class="overflow-auto">
+      <table>
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>Área (ha)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+            <tr>
+              <td>{{ row["Name"] }}</td>
+              <td>{{ row["Area"] }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p>Nenhum sítio encontrado para este critério.</p>
+  {% endif %}
+{% endblock %}

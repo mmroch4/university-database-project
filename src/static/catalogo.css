@@ -1,0 +1,53 @@
+/* Complementa o Pico CSS. Carregado depois de style.css em base.html. */
+:root {
+    --cor-cultural: #8a5a00;
+    --cor-natural: #1f6b3a;
+    --cor-perigo: #a32d2d;
+}
+
+.marca { text-decoration: none; }
+
+.estatisticas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-block: 2rem;
+}
+.estatisticas a {
+    flex: 1 1 8rem;
+    padding: 1rem;
+    border: 1px solid var(--pico-muted-border-color);
+    border-radius: var(--pico-border-radius);
+    text-decoration: none;
+}
+.estatisticas strong { display: block; font-size: 2rem; line-height: 1.1; }
+
+.filtros {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: 0.75rem;
+    align-items: end;
+}
+
+.badge {
+    display: inline-block;
+    padding: 0.1rem 0.55rem;
+    border-radius: 999px;
+    border: 1px solid currentColor;
+    font-size: 0.8rem;
+    white-space: nowrap;
+}
+.badge.cultural { color: var(--cor-cultural); }
+.badge.natural { color: var(--cor-natural); }
+.badge.perigo { color: var(--cor-perigo); }
+
+.ficha { display: grid; grid-template-columns: max-content 1fr; gap: 0.4rem 1.5rem; }
+.ficha dt { font-weight: 600; }
+.ficha dd { margin: 0; }
+
+.criterios { list-style: none; padding: 0; }
+.criterios li { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: baseline; margin-bottom: 0.6rem; }
+
+.paginacao { display: flex; justify-content: space-between; align-items: center; margin-block: 1.5rem; }
+
+footer { margin-block: 3rem 1rem; }
