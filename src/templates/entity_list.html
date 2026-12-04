@@ -5,7 +5,7 @@
   <ul>
     {% for item in items %}
       <li>
-        <a href="{{ url_for('sites.detail_site', uniq_num=item.UniqNum) }}">{{ item.Name }}</a>
+        <a href="{{ url_for('sites.detail_site', uniq_num=item.UniqNum) }}">{{ item.Name|safe }}</a>
         — Inscrição: {{ item.DateIn }} | Área: {{ ("{:,.0f}" if item.Area >= 100 else "{:,.2f}").format(item.Area)|replace(",", " ") }} ha
       </li>
     {% endfor %}
