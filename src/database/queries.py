@@ -295,8 +295,8 @@ def detalhe_country(country_id):
                ISO.ISO, UDNP.UDNP
         FROM COUNTRY
         JOIN REGION ON COUNTRY.Reg = REGION.ID
-        LEFT JOIN ISO ON COUNTRY.ID = ISO.ID
-        LEFT JOIN UDNP ON COUNTRY.ID = UDNP.ID
+        LEFT JOIN ISO ON COUNTRY.ID = ISO.Country
+        LEFT JOIN UDNP ON COUNTRY.ID = UDNP.Country
         WHERE COUNTRY.ID = ?
     """,
             (country_id,),
