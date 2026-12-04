@@ -1,11 +1,257 @@
-import json
-
+from itertools import batched
+from typing import TypedDict
 import pandas
 from pypika import Query, Table
 
 DATASET_PATH = "dataset.xlsx"
 SEED_FILE_PATH = "src/database/seed.sql"
 
+
+class Criterion:
+    def __init__(self, label: str, id: int, type: str, description: str):
+        self.label = label.strip()
+        self.id = id
+        self.type = type.strip()
+        self.description = description.strip()
+
+    def to_row(self):
+        return {"Num": self.id, "Type": self.type, "Descr": self.description}
+
+
+CRITERIONS = {
+    "C1": Criterion(
+        "C1", 1, "C", "Representar uma obra-prima do génio criativo humano."
+    ),
+    "C2": Criterion(
+        "C2",
+        2,
+        "C",
+        "Evidenciar um intercâmbio considerável de valores humanos, ao longo de um período de tempo ou numa área cultural do mundo, no desenvolvimento da arquitetura ou tecnologia, artes monumentais, planeamento urbano ou design paisagístico.",
+    ),
+    "C3": Criterion(
+        "C3",
+        3,
+        "C",
+        "Aportar um testemunho único ou pelo menos excecional sobre uma tradição cultural ou sobre uma civilização viva ou que desapareceu.",
+    ),
+    "C4": Criterion(
+        "C4",
+        4,
+        "C",
+        "Ser um exemplo eminente de um tipo de construção, conjunto arquitetónico ou tecnológico ou paisagem que ilustre uma ou mais etapas significativas da história da humanidade.",
+    ),
+    "C5": Criterion(
+        "C5",
+        5,
+        "C",
+        "Ser um exemplo eminente de um estabelecimento humano tradicional, da utilização do solo ou do mar, representativo de uma cultura (ou culturas), ou da interação humana com o ambiente, especialmente quando se torne vulnerável sob o impacto de mudanças irreversíveis.",
+    ),
+    "C6": Criterion(
+        "C6",
+        6,
+        "C",
+        "Estar direta ou tangivelmente associado a acontecimentos ou tradições vivas, ideias, ou crenças, com obras artísticas e literárias de significado universal excecional.",
+    ),
+    "N7": Criterion(
+        "N7",
+        7,
+        "N",
+        "Conter fenómenos naturais superlativos ou áreas de excecional beleza natural e importância estética.",
+    ),
+    "N8": Criterion(
+        "N8",
+        8,
+        "N",
+        "Ser exemplos eminentes representativos de grandes etapas da história da Terra, incluindo o registo da vida, processos geológicos significativos em curso no desenvolvimento das formas de relevo, ou características geomórficas ou fisiográficas significativas.",
+    ),
+    "N9": Criterion(
+        "N9",
+        9,
+        "N",
+        "Ser exemplos eminentes representativos de processos ecológicos e biológicos em curso significativos na evolução e desenvolvimento de ecossistemas terrestres, costeiros e marinhos e comunidades de plantas e animais.",
+    ),
+    "N10": Criterion(
+        "N10",
+        10,
+        "N",
+        "Conter os habitats naturais mais representativos e mais importantes para a conservação in situ da biodiversidade biológica, incluindo aqueles que contêm espécies ameaçadas de valor universal excecional do ponto de vista da ciência ou da conservação.",
+    ),
+}
+
+
+class Site:
+    def __init__(
+        self,
+        unique_number: int,
+        name: str,
+        description: str,
+        latitude: float | None,
+        longitude: float | None,
+        area: float | None,
+        justification: str | None,
+        # INFO: date_inscribed como int ou str? pode dar erro pois no sql é uma data
+        date_inscribed: int,
+    ):
+        self.unique_number = unique_number
+        self.name = name.strip()
+        self.description = description.strip()
+        self.latitude = latitude
+        self.longitude = longitude
+        self.area = area
+        self.justification = justification.strip() if justification else None
+        self.date_inscribed = date_inscribed
+
+    def to_row(self):
+        return {
+            "UniqNum": self.unique_number,
+            "Name": self.name,
+            "Desc": self.description,
+            "Lat": self.latitude,
+            "Long": self.longitude,
+            "Area": self.area,
+            "Just": self.justification,
+            "DateIn": self.date_inscribed,
+        }
+
+
+class Region:
+    def __init__(self, id: int, name: str):
+        self.id = id
+        self.name = name.strip()
+
+    def to_row(self):
+        return {"ID": self.id, "Name": self.name}
+
+
+class Dossier:
+    def __init__(self, site: int, id_no: int, rev_bis: str | None):
+        self.site = site
+        self.id_no = id_no
+        self.rev_bis = rev_bis.strip() if rev_bis else None
+
+    def to_row(self):
+        return {"Site": self.site, "IdNo": self.id_no, "RevBis": self.rev_bis}
+
+
+class Danger:
+    def __init__(self, site: int, period: int, type: str, range: str):
+        self.site = site
+        self.period = period
+        type = type.strip()
+        range = range.strip()
+
+        start = None
+        end = None
+
+        if type == "Y":
+            start = range
+        elif type == "P":
+            start, end = range.split("-")
+            start = start.strip()
+            end = end.strip()
+        else:
+            raise ValueError("DANGER: Invalid danger period type: " + type)
+
+        self.start = start
+        self.end = end
+
+    def to_row(self):
+        return {
+            "Site": self.site,
+            "Period": self.period,
+            "Start": self.start,
+            "End": self.end,
+        }
+
+
+class SecDate:
+    def __init__(self, site: int, date: str):
+        self.site = site
+        self.date = date.strip()
+
+    def to_row(self):
+        return {"Site": self.site, "Date": self.date}
+
+
+class Country:
+    def __init__(self, id: int, name: str, region: int | None):
+        self.id = id
+        self.name = name.strip()
+        self.region = region or None
+
+    def to_row(self):
+        return {"ID": self.id, "Name": self.name, "Reg": self.region}
+
+
+class UDNP:
+    def __init__(self, country: int, udnp: str):
+        self.country = country
+        self.udnp = udnp.strip()
+
+    def to_row(self):
+        return {"Country": self.country, "UDNP": self.udnp}
+
+
+class ISO:
+    def __init__(self, country: int, iso: str):
+        self.country = country
+        self.iso = iso.strip()
+
+    def to_row(self):
+        return {"Country": self.country, "ISO": self.iso}
+
+
+class LocatedIn:
+    def __init__(self, site: int, country: int):
+        self.site = site
+        self.country = country
+
+    def to_row(self):
+        return {"Site": self.site, "Country": self.country}
+
+
+class AppliesTo:
+    def __init__(self, criterion: int, site: int):
+        self.criterion = criterion
+        self.site = site
+
+    def to_row(self):
+        return {"Crit": self.criterion, "Site": self.site}
+
+
+class SanitizedRow(TypedDict):
+    unique_number: int | None
+    id_no: int | None
+    rev_bis: str | None
+    name_en: str | None
+    short_description_en: str | None
+    justification_en: str | None
+    date_inscribed: int | None
+    secondary_dates: str | None
+    danger: bool
+    date_end: float | None
+    danger_list: str | None
+    longitude: float | None
+    latitude: float | None
+    area_hectares: float
+    C1: bool
+    C2: bool
+    C3: bool
+    C4: bool
+    C5: bool
+    C6: bool
+    N7: bool
+    N8: bool
+    N9: bool
+    N10: bool
+    criteria_txt: str | None
+    category: str | None
+    category_short: str | None
+    states_name_en: str | None
+    region_en: str | None
+    iso_code: str | None
+    udnp_code: str | None
+    transboundary: bool
 
 def tuple_flat_model(row, order):
     values = []
@@ -75,197 +321,219 @@ def resolve_matches(direct_matches, to_resolve):
             )
 
 
-def generate_models(data: pandas.DataFrame):
-    models = {}
+def generate_models(df: pandas.DataFrame):
+    models = {
+        "SITE": [],
+        "DOSSIER": [],
+        "DANGER": [],
+        "SEC_DATE": [],
+        "REGION": [],
+        "COUNTRY": [],
+        "UDNP": [],
+        "ISO": [],
+        "LOCATED_IN": [],
+        "CRITERION": [],
+        "APPLIES_TO": [],
+    }
 
-    sites = []
-    isos = []
+    for c in CRITERIONS.values():
+        models["CRITERION"].append(c)
 
-    regions = []
     region_id_counter = 1
     existing_regions = dict()
 
-    dossiers = []
-    dangers = []
-    sec_dates = []
-
-    countries = []
     country_id_counter = 1
     existing_countries = dict()
 
-    udnps = []
-    applies_to = []
-    located_in = []
-
-    criterions = {
-        "C1": {"id": 1, "type": "C", "descr": "Replace me"},
-        "C2": {"id": 2, "type": "C", "descr": "Replace me"},
-        "C3": {"id": 3, "type": "C", "descr": "Replace me"},
-        "C4": {"id": 4, "type": "C", "descr": "Replace me"},
-        "C5": {"id": 5, "type": "C", "descr": "Replace me"},
-        "C6": {"id": 6, "type": "C", "descr": "Replace me"},
-        "N7": {"id": 7, "type": "N", "descr": "Replace me"},
-        "N8": {"id": 8, "type": "N", "descr": "Replace me"},
-        "N9": {"id": 9, "type": "N", "descr": "Replace me"},
-        "N10": {"id": 10, "type": "N", "descr": "Replace me"},
-    }
-
-    seed_criterions = []
-
-    for _, crit in criterions.items():
-        seed_criterions.append(
-            {"Num": crit["id"], "Type": crit["type"], "Descr": crit["descr"]}
-        )
-
+    # structures to resolve ambiguous country related attributes
     country_direct_region_match = dict()
-    country_direct_udnp_match = dict()
-    country_direct_iso_match = dict()
-
+    country_direct_UDNP_match = dict()
+    country_direct_ISO_match = dict()
     country_to_resove_region_match = []
-    country_to_resove_udnp_match = []
-    country_to_resove_iso_match = []
+    country_to_resove_UDNP_match = []
+    country_to_resove_ISO_match = []
 
-    for _, row in data.iterrows():
-        sites.append(
-            {
-                "UniqNum": row.unique_number,
-                "Name": row.name_en,
-                "Desc": row.short_description_en,
-                "Lat": row.latitude if row.latitude else None,
-                "Long": row.longitude if row.longitude else None,
-                "Area": row.area_hectares if row.area_hectares else 0,
-                "Just": row.justification_en if row.justification_en else None,
-                "DateIn": row.date_inscribed,
-            }
-        )
-        dossiers.append(
-            {
-                "Site": row.unique_number,
-                "IdNo": row.id_no,
-                "RevBis": row.rev_bis if row.rev_bis else None,
-            }
-        )
+    for _, row in df.iterrows():
+        data = sanitize_row(row)
 
-        for region in row.region_en.split(","):
-            if region not in existing_regions:
-                regions.append({"Id": region_id_counter, "Name": region})
-                existing_regions[region] = region_id_counter
+        # ensure rows are valid
+        assert data["unique_number"] is not None 
+        assert data["name_en"] is not None
+        assert data["short_description_en"] is not None
+        assert data["date_inscribed"] is not None
+        assert data["id_no"] is not None
+        assert data["region_en"] is not None
+        assert data["states_name_en"] is not None
+
+        # create Site entity
+        site = Site(
+            data["unique_number"],
+            data["name_en"],
+            data["short_description_en"],
+            data["latitude"],
+            data["longitude"],
+            data["area_hectares"],
+            data["justification_en"],
+            data["date_inscribed"],
+        )
+        models["SITE"].append(site)
+
+        # create Dossier entity
+        dossier = Dossier(
+            site.unique_number,
+            data["id_no"],
+            data["rev_bis"],
+        )
+        models["DOSSIER"].append(dossier)
+
+        # get all assigned regions to site
+        raw_regions = [r.strip() for r in data["region_en"].split(",")]
+
+        # the region names must be unique
+        for region_name in raw_regions:
+            if region_name not in existing_regions:
+                region = Region(region_id_counter, region_name)
+
+                existing_regions[region_name] = region_id_counter
                 region_id_counter += 1
 
-        if row.danger == 1:
-            raw_danger_periods = row.danger_list.split(" ")
-            periods_id = 1
-            for i in range(0, len(raw_danger_periods), 2):
-                match raw_danger_periods[i]:
-                    case "Y":
-                        dangers.append(
-                            {
-                                "Site": row.unique_number,
-                                "Period": periods_id,
-                                "Start": raw_danger_periods[i + 1],
-                                "End": None,
-                            }
-                        )
-                    case "P":
-                        periods = raw_danger_periods[i + 1].split("-")
-                        start = periods[0]
-                        end = periods[1]
-                        dangers.append(
-                            {
-                                "Site": row.unique_number,
-                                "Period": periods_id,
-                                "Start": start,
-                                "End": end,
-                            }
-                        )
+                models["REGION"].append(region)
 
-                periods_id += 1
+    
 
-        if pandas.notna(row.secondary_dates):
-            for sec_date in str(row.secondary_dates).split(","):
-                sec_dates.append({"Site": row.unique_number, "Date": sec_date})
-
-        for criterion, criterion_values in criterions.items():
-            if row.get(criterion) == 1:
-                applies_to.append(
-                    {"Crit": criterion_values["id"], "Site": row.unique_number}
+        has_danger_periods = data["danger_list"] is not None
+        
+        if has_danger_periods:
+            assert data["danger_list"] is not None
+            
+            # get all assigned site's danger periods
+            raw_danger_periods = data["danger_list"].split()
+            danger_period_id_counter = 1
+            
+            # since different danger periods come in the format: ´TYPE RANGE´
+            for danger_period_type, danger_period_range in batched(
+                raw_danger_periods, 2
+            ):
+                danger = Danger(
+                    site.unique_number,
+                    danger_period_id_counter,
+                    danger_period_type,
+                    danger_period_range,
                 )
 
-        raw_countries = str(row.states_name_en).split(",")
-        raw_regions = str(row.region_en).split(",")
-        raw_udnp = str(row.udnp_code).split(",")
-        raw_iso = str(row.iso_code).split(",")
+                danger_period_id_counter += 1
 
-        # assuming that each country has ONE (exactly) region, UDNP, and ISO
+                models["DANGER"].append(danger)
 
-        if len(raw_countries) == 1:
-            assert len(raw_regions) == 1 and len(raw_udnp) == 1 and len(raw_iso) == 1
+        # secondary dates can be empty
+        has_secondary_date = data["secondary_dates"] is not None
 
-            c = raw_countries[0]
+        if has_secondary_date:
+            assert data["secondary_dates"] is not None
+            
+            raw_secondary_dates = data["secondary_dates"].split(",")
 
-            if c in country_direct_region_match:
-                assert country_direct_region_match[c] == raw_regions[0]
+            for date in raw_secondary_dates:
+                sec_date = SecDate(site.unique_number, date)
+
+                models["SEC_DATE"].append(sec_date)
+
+        # create the relation Criterion <-- APPLIES_TO --> Site
+        for criterion_label, criterion in CRITERIONS.items():
+            does_this_criterion_apply = data.get(criterion_label)
+
+            if does_this_criterion_apply:
+                applies_to = AppliesTo(criterion.id, site.unique_number)
+
+                models["APPLIES_TO"].append(applies_to)
+
+        raw_countries = [c.strip() for c in data["states_name_en"].split(",")]
+        
+        raw_UDNP = []
+        if data["udnp_code"] is not None:
+            raw_UDNP = [u.strip() for u in data["udnp_code"].split(",")]
+
+        raw_ISO = []
+        if data["iso_code"] is not None:        
+            raw_ISO = [i.strip() for i in data["iso_code"].split(",")]
+
+        # each site must have at least one country
+        # country names must be unique
+        # each country must have ONE (exactly) region, UDNP, and ISO assigned
+
+        is_direct_match = len(raw_countries) == 1
+
+        if is_direct_match:
+            # does not need to resolve matches
+
+            country = raw_countries[0]
+            region = raw_regions[0]
+            
+
+            if country in country_direct_region_match:
+                # makes sure a country belongs to one region exactly
+                assert country_direct_region_match[country] == region
             else:
-                country_direct_region_match[c] = raw_regions[0]
+                country_direct_region_match[country] = region
 
-            if c in country_direct_udnp_match:
-                assert country_direct_udnp_match[c] == raw_udnp[0]
-            else:
-                country_direct_udnp_match[c] = raw_udnp[0]
+            if len(raw_UDNP):
+                udnp = raw_UDNP[0]
+                if country in country_direct_UDNP_match:
+                    # makes sure a country has exactly one UDNP code
+                    assert country_direct_UDNP_match[country] == udnp
+                else:
+                    country_direct_UDNP_match[country] = udnp
 
-            if c in country_direct_iso_match:
-                assert country_direct_iso_match[c] == raw_iso[0]
-            else:
-                country_direct_iso_match[c] = raw_iso[0]
+            if len(raw_ISO):
+                iso = raw_ISO[0]  
+                if country in country_direct_ISO_match:
+                    # makes sure a country has exactly one ISO code
+                    assert country_direct_ISO_match[country] == iso
+                else:
+                    country_direct_ISO_match[country] = iso
         else:
             country_to_resove_region_match.append(
                 [set(raw_countries), set(raw_regions)]
             )
-            country_to_resove_iso_match.append([set(raw_countries), set(raw_iso)])
-            country_to_resove_udnp_match.append([set(raw_countries), set(raw_udnp)])
+            
+            if len(raw_ISO):
+                country_to_resove_ISO_match.append([set(raw_countries), set(raw_ISO)])
 
-        for country in raw_countries:
-            if country in existing_countries:
-                selected_country_id = existing_countries[country]
+            if len(raw_UDNP):
+                country_to_resove_UDNP_match.append([set(raw_countries), set(raw_UDNP)])
+
+        for country_name in raw_countries:
+            if country_name in existing_countries:
+                selected_country_id = existing_countries[country_name]
             else:
-                countries.append(
-                    {
-                        "ID": country_id_counter,
-                        "Name": country,
-                    }
-                )
-                existing_countries[country] = country_id_counter
+                country = Country(country_id_counter, country_name, None)
+
+                existing_countries[country_name] = country_id_counter
                 selected_country_id = country_id_counter
+
+                models["COUNTRY"].append(country)
                 country_id_counter += 1
 
-            located_in.append(
-                {"Site": row.unique_number, "Country": selected_country_id}
-            )
+            located_in = LocatedIn(site.unique_number, selected_country_id)
+
+            models["LOCATED_IN"].append(located_in)
 
     resolve_matches(country_direct_region_match, country_to_resove_region_match)
-    resolve_matches(country_direct_iso_match, country_to_resove_iso_match)
-    resolve_matches(country_direct_udnp_match, country_to_resove_udnp_match)
+    resolve_matches(country_direct_ISO_match, country_to_resove_ISO_match)
+    resolve_matches(country_direct_UDNP_match, country_to_resove_UDNP_match)
 
-    refined_countries = []
+    # fix resolved country data
+    for country in models["COUNTRY"]:
+        country.region = existing_regions[country_direct_region_match[country.name]]
 
-    for d in countries:
-        a = d.copy()
-        a["Reg"] = existing_regions[country_direct_region_match[a["Name"]]]
-        refined_countries.append(a)
-        isos.append({"ID": d["ID"], "ISO": country_direct_iso_match[d["Name"]]})
-        udnps.append({"ID": d["ID"], "UDNP": country_direct_udnp_match[d["Name"]]})
+        if country.name in country_direct_ISO_match:
+            iso = ISO(country.id, country_direct_ISO_match[country.name])
+            models["ISO"].append(iso)
 
-    models["sites"] = sites
-    models["criterions"] = seed_criterions
-    models["regions"] = regions
-    models["dossiers"] = dossiers
-    models["sec_dates"] = sec_dates
-    models["dangers"] = dangers
-    models["countries"] = refined_countries
-    models["applies_to"] = applies_to
-    models["located_in"] = located_in
-    models["udnps"] = udnps
-    models["isos"] = isos
+        if country.name in country_direct_UDNP_match:
+            udnp = UDNP(country.id, country_direct_UDNP_match[country.name])
+
+            models["UDNP"].append(udnp)
 
     return models
 
@@ -277,57 +545,57 @@ def generate_seed(data: pandas.DataFrame):
 
     sql += generate_table_seed(
         "SITE",
-        models["sites"],
+        models["SITE"],
         ("UniqNum", "Name", "Desc", "Just", "Lat", "Long", "Area", "DateIn"),
     )
     sql += generate_table_seed(
         "REGION",
-        models["regions"],
+        models["REGION"],
         ("ID", "Name"),
     )
     sql += generate_table_seed(
         "CRITERION",
-        models["criterions"],
+        models["CRITERION"],
         ("Num", "Type", "Descr"),
     )
     sql += generate_table_seed(
         "DOSSIER",
-        models["dossiers"],
+        models["DOSSIER"],
         ("Site", "IdNo", "RevBis"),
     )
     sql += generate_table_seed(
         "DANGER",
-        models["dangers"],
+        models["DANGER"],
         ("Site", "Period", "Start", "End"),
     )
     sql += generate_table_seed(
         "SEC_DATE",
-        models["sec_dates"],
+        models["SEC_DATE"],
         ("Site", "Date"),
     )
     sql += generate_table_seed(
         "COUNTRY",
-        models["countries"],
+        models["COUNTRY"],
         ("ID", "Name", "Reg"),
     )
     sql += generate_table_seed(
         "UDNP",
-        models["udnps"],
-        ("ID", "UDNP"),
+        models["UDNP"],
+        ("Country", "UDNP"),
     )
     sql += generate_table_seed(
         "ISO",
-        models["isos"],
-        ("ID", "ISO"),
+        models["ISO"],
+        ("Country", "ISO"),
     )
     sql += generate_table_seed(
         "LOCATED_IN",
-        models["located_in"],
+        models["LOCATED_IN"],
         ("Site", "Country"),
     )
     sql += generate_table_seed(
         "APPLIES_TO",
-        models["applies_to"],
+        models["APPLIES_TO"],
         ("Crit", "Site"),
     )
 
@@ -341,24 +609,60 @@ def generate_table_seed(table_name, data, order):
 
     for row in data:
         sql += (
-            str(Query.into(table).columns(order).insert(tuple_flat_model(row, order)))
+            str(
+                Query.into(table)
+                .columns(order)
+                .insert(tuple_flat_model(row.to_row(), order))
+            )
             + ";\n"
         )
 
     return sql
 
+def get_valid_value(value, default):
+    return default if pandas.isna(value) else value
+
+def sanitize_row(row) -> SanitizedRow:
+    sanitized_row: SanitizedRow = {
+            "unique_number": get_valid_value(row["unique_number"], None),
+            "id_no": get_valid_value(row["id_no"], None),
+            "rev_bis": get_valid_value(row["rev_bis"], None),
+            "name_en": get_valid_value(row["name_en"], None),
+            "short_description_en": get_valid_value(row["short_description_en"], None),
+            "justification_en": get_valid_value(row["justification_en"], None),
+            "date_inscribed": get_valid_value(row["date_inscribed"], None),
+            "secondary_dates": get_valid_value(row["secondary_dates"], None),
+            "danger": bool(get_valid_value(row["danger"], 0)),
+            "date_end": get_valid_value(row["date_end"], None),
+            "danger_list": get_valid_value(row["danger_list"], None),
+            "longitude": get_valid_value(row["longitude"], None),
+            "latitude": get_valid_value(row["latitude"], None),
+            "area_hectares": get_valid_value(row["area_hectares"], 0),
+            "C1": bool(get_valid_value(row["C1"], 0)),
+            "C2": bool(get_valid_value(row["C2"], 0)),
+            "C3": bool(get_valid_value(row["C3"], 0)),
+            "C4": bool(get_valid_value(row["C4"], 0)),
+            "C5": bool(get_valid_value(row["C5"], 0)),
+            "C6": bool(get_valid_value(row["C6"], 0)),
+            "N7": bool(get_valid_value(row["N7"], 0)),
+            "N8": bool(get_valid_value(row["N8"], 0)),
+            "N9": bool(get_valid_value(row["N9"], 0)),
+            "N10": bool(get_valid_value(row["N10"], 0)),
+            "criteria_txt": get_valid_value(row["criteria_txt"], None),
+            "category": get_valid_value(row["category"], None),
+            "category_short": get_valid_value(row["category_short"], None),
+            "states_name_en": get_valid_value(row["states_name_en"], None),
+            "region_en": get_valid_value(row["region_en"], None),
+            "iso_code": get_valid_value(row["iso_code"], None),
+            "udnp_code": get_valid_value(row["udnp_code"], None),
+            "transboundary": bool(get_valid_value(row["transboundary"], 0)),
+        }
+
+    return sanitized_row
+
 
 def convert_dataset_to_seed_file():
     data = pandas.read_excel(DATASET_PATH)
-    data = data.fillna(
-        {
-            "area_hectares": 0,
-            "justification_en": "",
-            "longitude": "",
-            "latitude": "",
-            "rev_bis": "",
-        }
-    )
 
     with open(SEED_FILE_PATH, "w") as f:
         content = "BEGIN TRANSACTION;\n\n"
