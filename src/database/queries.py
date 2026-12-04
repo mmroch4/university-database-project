@@ -20,7 +20,7 @@ def large_sites(date_in_from: int = 1980, date_in_to: int = 1985, area=1_000_000
         WHERE DateIn BETWEEN ? AND ? AND Area >= ?
         ORDER BY Area DESC
     """,
-            (date_in_from, date_in_to, area),
+            (date_in_from, date_in_to, area,),
         )
         .fetchall()
     )
@@ -29,17 +29,18 @@ def large_sites(date_in_from: int = 1980, date_in_to: int = 1985, area=1_000_000
 # P2. Quais os nomes e os anos de inscricao dos sitios cujo nome contem
 # a palavra `word`? Ordenar por ano de inscricao decrescente e,
 # para anos iguais, pelo nome.
-def names_with(word="Cathedral"):
+def find_sites_with_names_containing(word="Cathedral"):
+    scapped_word = f"%{word}%"
     return (
         db.get_db()
         .execute(
             """
         SELECT UniqNum, Name, DateIn
         FROM SITE
-        WHERE Name LIKE '%?%'
+        WHERE Name LIKE ?
         ORDER BY DateIn DESC, Name
     """,
-            (word),
+            (scapped_word,),
         )
         .fetchall()
     )
@@ -113,7 +114,7 @@ def sites_in_countries_with_criterion_type(
         WHERE COUNTRY.Name IN ({placeholders}) AND CRITERION.Type = ?
         ORDER BY COUNTRY.Name, SITE.Name
     """,
-            (*country_names, criterion_type),
+            (*country_names, criterion_type,),
         )
         .fetchall()
     )
