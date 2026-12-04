@@ -1,8 +1,10 @@
-from flask import Flask
+from flask import Flask, render_template, request
+
+from src.database import queries
 
 from . import config as CONFIG
 from .database import db
-from .routes import sites
+from .routes import country, criterion, region, sites
 
 app = Flask(__name__)
 
@@ -10,3 +12,18 @@ app.config["DATABASE"] = CONFIG.DATABASE
 db.init_app(app)
 
 app.register_blueprint(sites.routes)
+app.register_blueprint(country.routes)
+app.register_blueprint(criterion.routes)
+app.register_blueprint(region.routes)
+
+
+# Home page
+@app.get("/")
+def index():
+    search_query = request.args.get("q", "").strip()
+    search_results = queries.find_sites_by_name(search_query) if search_query else None
+    return render_template(
+        "index.html",
+        search_query=search_query,
+        search_results=search_results,
+    )

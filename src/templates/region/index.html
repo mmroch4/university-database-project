@@ -1,0 +1,13 @@
+{% extends "base.html" %} {% block title %}Regiões — Património Mundial{% endblock %} {% block
+content %}
+<h1>Regiões</h1>
+<ul>
+    {% for region in regions %}
+    <li>
+        <a href="{{ url_for('region.get_region_detail', region_id=region.ID) }}"
+            >{{ region.Name }}</a
+        >
+    </li>
+    {% endfor %}
+</ul>
+{% endblock %}

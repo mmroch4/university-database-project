@@ -1,155 +1,64 @@
-from flask import Blueprint, abort, render_template, request
+from flask import Blueprint, abort, render_template
 
 from ..database import queries
 
 routes = Blueprint("sites", __name__)
 
 
-@routes.get("/")
-def index():
-    termo = request.args.get("q", "").strip()
-    resultados_pesquisa = queries.pesquisar_sitios(termo) if termo else None
-    return render_template(
-        "index.html",
-        termo=termo,
-        resultados_pesquisa=resultados_pesquisa,
-    )
-
-
-# --- Entidades: /<entidade> e /<entidade>/<id> ---
-
 @routes.get("/site")
-def list_sites():
-    sites = queries.listar_sites()
-    return render_template("entity_list.html", titulo="Sítios", entidade="site", items=sites)
+def get_sites():
+    sites = queries.find_all_sites()
+
+    return render_template("site/index.html", title="Sítios", sites=sites)
 
 
-@routes.get("/site/<int:uniq_num>")
-def detail_site(uniq_num):
-    site = queries.detalhe_site(uniq_num)
+@routes.get("/site/<int:unique_num>")
+def get_site_detail(unique_num):
+    site = queries.find_site_by_unique_num(unique_num)
+
     if site is None:
         abort(404)
+
+    countries = queries.find_countries_by_site(unique_num)
+    criterions = queries.find_criteria_by_site(unique_num)
+    danger_periods = queries.find_danger_periods_by_site(unique_num)
+    dossier = queries.find_dossier_by_site(unique_num)
+
     return render_template(
-        "site_detail.html",
+        "site/[unique_num]/index.html",
         site=site,
-        paises=queries.paises_do_site(uniq_num),
-        criterios=queries.criterios_do_site(uniq_num),
-        perigos=queries.perigos_do_site(uniq_num),
-        dossier=queries.dossier_do_site(uniq_num),
+        countries=countries,
+        criterions=criterions,
+        danger_periods=danger_periods,
+        dossier=dossier,
     )
 
 
-@routes.get("/country")
-def list_countries():
-    countries = queries.listar_countries()
-    return render_template("countries.html", countries=countries)
+@routes.get("/queries/large-sites")
+def get_large_sites():
+    sites = queries.large_sites()
+    return render_template("queries/large-sites/index.html", sites=sites)
 
 
-@routes.get("/country/<int:country_id>")
-def detail_country(country_id):
-    country = queries.detalhe_country(country_id)
-    if country is None:
-        abort(404)
-    return render_template(
-        "country_detail.html",
-        country=country,
-        sitios=queries.sitios_por_pais(country_id),
-    )
+@routes.get("/queries/cathedral-sites")
+def get_cathedral_sites():
+    sites = queries.names_with(word="Cathedral")
+    return render_template("queries/cathedral-sites/index.html", sites=sites)
 
 
-@routes.get("/region")
-def list_regions():
-    regions = queries.listar_regions()
-    return render_template("regions.html", regions=regions)
+@routes.get("/queries/in-danger-since-2015")
+def get_sites_in_danger_since_2015():
+    sites = queries.sites_in_danger_since()
+    return render_template("queries/in-danger-since-2015/index.html", sites=sites)
 
 
-@routes.get("/region/<int:region_id>")
-def detail_region(region_id):
-    region = queries.detalhe_region(region_id)
-    if region is None:
-        abort(404)
-    return render_template(
-        "region_detail.html",
-        region=region,
-        paises=queries.paises_por_regiao(region_id),
-    )
+@routes.get("/queries/iberian-natural-sites")
+def get_iberian_natural_sites():
+    sites = queries.sites_in_countries_with_criterion_type()
+    return render_template("queries/iberian-natural-sites/index.html", sites=sites)
 
 
-@routes.get("/criterion")
-def list_criteria():
-    criteria = queries.listar_criteria()
-    return render_template("criteria.html", criteria=criteria)
-
-
-@routes.get("/criterion/<int:crit_num>")
-def detail_criterion(crit_num):
-    criterion = queries.detalhe_criterion(crit_num)
-    if criterion is None:
-        abort(404)
-    return render_template(
-        "criterion_detail.html",
-        criterion=criterion,
-        sitios=queries.sitios_por_criterio(crit_num),
-    )
-
-
-# --- Consultas P1..P10 ---
-
-@routes.get("/sitios-grandes")
-def sitios_grandes():
-    rows = queries.sitios_grandes_1980_1985()
-    return render_template("sitios_grandes.html", rows=rows)
-
-
-@routes.get("/nome-cathedral")
-def nome_cathedral():
-    rows = queries.nome_com_cathedral()
-    return render_template("nome_cathedral.html", rows=rows)
-
-
-@routes.get("/perigo-2015")
-def perigo_2015():
-    rows = queries.perigo_desde_2015()
-    return render_template("perigo_2015.html", rows=rows)
-
-
-@routes.get("/consultas/top-paises")
-def top_paises():
-    rows = queries.top_paises()
-    return render_template("p04_top_paises.html", rows=rows)
-
-
-@routes.get("/consultas/naturais-iberia")
-def naturais_iberia():
-    rows = queries.sitios_naturais_iberia()
-    return render_template("p05_naturais_iberia.html", rows=rows)
-
-
-@routes.get("/consultas/por-decada")
-def por_decada():
-    rows = queries.sitios_por_decada()
-    return render_template("p06_por_decada.html", rows=rows)
-
-
-@routes.get("/consultas/regioes-recentes")
-def regioes_recentes():
-    rows = queries.regioes_recentes()
-    return render_template("p07_regioes_recentes.html", rows=rows)
-
-
-@routes.get("/consultas/paises-sem-naturais")
-def paises_sem_naturais():
-    rows = queries.paises_sem_tipo("N")
-    return render_template("p08_paises_sem_naturais.html", rows=rows)
-
-
-@routes.get("/consultas/paises-so-naturais")
-def paises_so_naturais():
-    rows = queries.paises_so_com_tipo("N")
-    return render_template("p09_paises_so_naturais.html", rows=rows)
-
-
-@routes.get("/consultas/criterio-mais-frequente")
-def criterio_mais_frequente():
-    rows = queries.criterio_mais_frequente()
-    return render_template("p10_criterio_frequente.html", rows=rows)
+@routes.get("/queries/sites-by-decade")
+def get_sites_by_decade():
+    decades = queries.sites_by_decade()
+    return render_template("queries/sites-by-decade/index.html", decades=decades)

@@ -1,0 +1,35 @@
+{% extends "base.html" %} {% block title %}P02 Sítios com “Cathedral” no nome · Património
+Mundial{% endblock %} {% block content %}
+<div class="tag">&gt; P02 · BÁSICO · LIKE</div>
+<h1>Sítios com “Cathedral” no nome</h1>
+<p class="lead">
+    Sítios cujo nome contém a palavra “Cathedral”, dos mais recentes para os mais antigos.
+</p>
+
+{% if sites %}
+<h2>Resultados · {{ sites|length }}</h2>
+<div class="overflow-auto">
+    <table>
+        <thead>
+            <tr>
+                <th>Sítio</th>
+                <th class="num">Inscrição</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for site in sites %}
+            <tr>
+                <td>
+                    <a href="{{ url_for('sites.get_site_detail', unique_num=site.UniqNum) }}"
+                        >{{ site.Name }}</a
+                    >
+                </td>
+                <td class="num">{{ site.DateIn }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<p class="muted">Nenhum sítio encontrado.</p>
+{% endif %} {% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %} {% block title %}{{ country.Name }} — Património Mundial{% endblock %}
+{% block content %}
+<h1>{{ country.Name }}</h1>
+<p>
+    <strong>Região:</strong>
+    <a href="{{ url_for('region.get_region_detail', region_id=country.Reg) }}"
+        >{{ country.RegionName }}</a
+    >
+</p>
+{% if country.ISO %}
+<p><strong>ISO:</strong> {{ country.ISO }}</p>
+{% endif %} {% if country.UDNP %}
+<p><strong>UDNP:</strong> {{ country.UDNP }}</p>
+{% endif %}
+
+<h2>Sítios neste país</h2>
+<ul>
+    {% for site in sites %}
+    <li>
+        <a href="{{ url_for('sites.get_site_detail', unique_num=site.UniqNum) }}">{{ site.Name }}</a>
+        ({{ site.DateIn }}, {{ ("{:,.0f}" if site.Area >= 100 else
+        "{:,.2f}").format(site.Area)|replace(",", " ") }} ha)
+    </li>
+    {% else %}
+    <li>Sem sítios associados.</li>
+    {% endfor %}
+</ul>
+{% endblock %}

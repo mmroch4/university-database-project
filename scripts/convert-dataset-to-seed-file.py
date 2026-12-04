@@ -1,5 +1,6 @@
 from itertools import batched
 from typing import TypedDict
+
 import pandas
 from pypika import Query, Table
 
@@ -253,6 +254,7 @@ class SanitizedRow(TypedDict):
     udnp_code: str | None
     transboundary: bool
 
+
 def tuple_flat_model(row, order):
     values = []
 
@@ -357,7 +359,7 @@ def generate_models(df: pandas.DataFrame):
         data = sanitize_row(row)
 
         # ensure rows are valid
-        assert data["unique_number"] is not None 
+        assert data["unique_number"] is not None
         assert data["name_en"] is not None
         assert data["short_description_en"] is not None
         assert data["date_inscribed"] is not None
@@ -368,6 +370,7 @@ def generate_models(df: pandas.DataFrame):
         # create Site entity
         site = Site(
             data["unique_number"],
+            # INFO: be careful because `name_en` is read as HTML
             data["name_en"],
             data["short_description_en"],
             data["latitude"],
@@ -399,17 +402,15 @@ def generate_models(df: pandas.DataFrame):
 
                 models["REGION"].append(region)
 
-    
-
         has_danger_periods = data["danger_list"] is not None
-        
+
         if has_danger_periods:
             assert data["danger_list"] is not None
-            
+
             # get all assigned site's danger periods
             raw_danger_periods = data["danger_list"].split()
             danger_period_id_counter = 1
-            
+
             # since different danger periods come in the format: ´TYPE RANGE´
             for danger_period_type, danger_period_range in batched(
                 raw_danger_periods, 2
@@ -430,7 +431,7 @@ def generate_models(df: pandas.DataFrame):
 
         if has_secondary_date:
             assert data["secondary_dates"] is not None
-            
+
             raw_secondary_dates = data["secondary_dates"].split(",")
 
             for date in raw_secondary_dates:
@@ -448,13 +449,13 @@ def generate_models(df: pandas.DataFrame):
                 models["APPLIES_TO"].append(applies_to)
 
         raw_countries = [c.strip() for c in data["states_name_en"].split(",")]
-        
+
         raw_UDNP = []
         if data["udnp_code"] is not None:
             raw_UDNP = [u.strip() for u in data["udnp_code"].split(",")]
 
         raw_ISO = []
-        if data["iso_code"] is not None:        
+        if data["iso_code"] is not None:
             raw_ISO = [i.strip() for i in data["iso_code"].split(",")]
 
         # each site must have at least one country
@@ -468,7 +469,6 @@ def generate_models(df: pandas.DataFrame):
 
             country = raw_countries[0]
             region = raw_regions[0]
-            
 
             if country in country_direct_region_match:
                 # makes sure a country belongs to one region exactly
@@ -485,7 +485,7 @@ def generate_models(df: pandas.DataFrame):
                     country_direct_UDNP_match[country] = udnp
 
             if len(raw_ISO):
-                iso = raw_ISO[0]  
+                iso = raw_ISO[0]
                 if country in country_direct_ISO_match:
                     # makes sure a country has exactly one ISO code
                     assert country_direct_ISO_match[country] == iso
@@ -495,7 +495,7 @@ def generate_models(df: pandas.DataFrame):
             country_to_resove_region_match.append(
                 [set(raw_countries), set(raw_regions)]
             )
-            
+
             if len(raw_ISO):
                 country_to_resove_ISO_match.append([set(raw_countries), set(raw_ISO)])
 
@@ -619,44 +619,46 @@ def generate_table_seed(table_name, data, order):
 
     return sql
 
+
 def get_valid_value(value, default):
     return default if pandas.isna(value) else value
 
+
 def sanitize_row(row) -> SanitizedRow:
     sanitized_row: SanitizedRow = {
-            "unique_number": get_valid_value(row["unique_number"], None),
-            "id_no": get_valid_value(row["id_no"], None),
-            "rev_bis": get_valid_value(row["rev_bis"], None),
-            "name_en": get_valid_value(row["name_en"], None),
-            "short_description_en": get_valid_value(row["short_description_en"], None),
-            "justification_en": get_valid_value(row["justification_en"], None),
-            "date_inscribed": get_valid_value(row["date_inscribed"], None),
-            "secondary_dates": get_valid_value(row["secondary_dates"], None),
-            "danger": bool(get_valid_value(row["danger"], 0)),
-            "date_end": get_valid_value(row["date_end"], None),
-            "danger_list": get_valid_value(row["danger_list"], None),
-            "longitude": get_valid_value(row["longitude"], None),
-            "latitude": get_valid_value(row["latitude"], None),
-            "area_hectares": get_valid_value(row["area_hectares"], 0),
-            "C1": bool(get_valid_value(row["C1"], 0)),
-            "C2": bool(get_valid_value(row["C2"], 0)),
-            "C3": bool(get_valid_value(row["C3"], 0)),
-            "C4": bool(get_valid_value(row["C4"], 0)),
-            "C5": bool(get_valid_value(row["C5"], 0)),
-            "C6": bool(get_valid_value(row["C6"], 0)),
-            "N7": bool(get_valid_value(row["N7"], 0)),
-            "N8": bool(get_valid_value(row["N8"], 0)),
-            "N9": bool(get_valid_value(row["N9"], 0)),
-            "N10": bool(get_valid_value(row["N10"], 0)),
-            "criteria_txt": get_valid_value(row["criteria_txt"], None),
-            "category": get_valid_value(row["category"], None),
-            "category_short": get_valid_value(row["category_short"], None),
-            "states_name_en": get_valid_value(row["states_name_en"], None),
-            "region_en": get_valid_value(row["region_en"], None),
-            "iso_code": get_valid_value(row["iso_code"], None),
-            "udnp_code": get_valid_value(row["udnp_code"], None),
-            "transboundary": bool(get_valid_value(row["transboundary"], 0)),
-        }
+        "unique_number": get_valid_value(row["unique_number"], None),
+        "id_no": get_valid_value(row["id_no"], None),
+        "rev_bis": get_valid_value(row["rev_bis"], None),
+        "name_en": get_valid_value(row["name_en"], None),
+        "short_description_en": get_valid_value(row["short_description_en"], None),
+        "justification_en": get_valid_value(row["justification_en"], None),
+        "date_inscribed": get_valid_value(row["date_inscribed"], None),
+        "secondary_dates": get_valid_value(row["secondary_dates"], None),
+        "danger": bool(get_valid_value(row["danger"], 0)),
+        "date_end": get_valid_value(row["date_end"], None),
+        "danger_list": get_valid_value(row["danger_list"], None),
+        "longitude": get_valid_value(row["longitude"], None),
+        "latitude": get_valid_value(row["latitude"], None),
+        "area_hectares": get_valid_value(row["area_hectares"], 0),
+        "C1": bool(get_valid_value(row["C1"], 0)),
+        "C2": bool(get_valid_value(row["C2"], 0)),
+        "C3": bool(get_valid_value(row["C3"], 0)),
+        "C4": bool(get_valid_value(row["C4"], 0)),
+        "C5": bool(get_valid_value(row["C5"], 0)),
+        "C6": bool(get_valid_value(row["C6"], 0)),
+        "N7": bool(get_valid_value(row["N7"], 0)),
+        "N8": bool(get_valid_value(row["N8"], 0)),
+        "N9": bool(get_valid_value(row["N9"], 0)),
+        "N10": bool(get_valid_value(row["N10"], 0)),
+        "criteria_txt": get_valid_value(row["criteria_txt"], None),
+        "category": get_valid_value(row["category"], None),
+        "category_short": get_valid_value(row["category_short"], None),
+        "states_name_en": get_valid_value(row["states_name_en"], None),
+        "region_en": get_valid_value(row["region_en"], None),
+        "iso_code": get_valid_value(row["iso_code"], None),
+        "udnp_code": get_valid_value(row["udnp_code"], None),
+        "transboundary": bool(get_valid_value(row["transboundary"], 0)),
+    }
 
     return sanitized_row
 

@@ -1,0 +1,34 @@
+{% extends "base.html" %} {% block title %}P06 Sítios por década · Património Mundial{% endblock %}
+{% block content %}
+<div class="tag">&gt; P06 · MÉDIO · GROUP BY</div>
+<h1>Sítios por década</h1>
+<p class="lead">Quantos sítios foram inscritos em cada década e a sua área média.</p>
+
+{% if decades %}
+<h2>Resultados · {{ decades|length }}</h2>
+<div class="overflow-auto">
+    <table>
+        <thead>
+            <tr>
+                <th>Década</th>
+                <th class="num">Sítios</th>
+                <th class="num">Área média (ha)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for decade in decades %}
+            <tr>
+                <td>{{ decade.decade }}s</td>
+                <td class="num">{{ decade.num }}</td>
+                <td class="num">
+                    {{ ("{:,.0f}" if decade.avg_area >= 100 else
+                    "{:,.2f}").format(decade.avg_area)|replace(",", " ") }}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<p class="muted">Sem resultados.</p>
+{% endif %} {% endblock %}

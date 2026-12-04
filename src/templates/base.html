@@ -10,14 +10,14 @@
   {% set ep = request.endpoint or '' %}
   <header>
     <div class="wrap bar">
-      <a class="brand" href="{{ url_for('sites.index') }}"><b></b>UNESCO <span>// ARQUIVO DO PATRIMÓNIO MUNDIAL</span></a>
+      <a class="brand" href="{{ url_for('index') }}"><b></b>UNESCO <span>// ARQUIVO DO PATRIMÓNIO MUNDIAL</span></a>
       <nav>
-        <a href="{{ url_for('sites.index') }}" {% if ep == 'sites.index' %}class="on"{% endif %}>Início</a>
-        <a href="{{ url_for('sites.list_sites') }}" {% if ep in ('sites.list_sites', 'sites.detail_site') %}class="on"{% endif %}>Sítios</a>
-        <a href="{{ url_for('sites.list_countries') }}" {% if ep in ('sites.list_countries', 'sites.detail_country') %}class="on"{% endif %}>Países</a>
-        <a href="{{ url_for('sites.list_regions') }}" {% if ep in ('sites.list_regions', 'sites.detail_region') %}class="on"{% endif %}>Regiões</a>
-        <a href="{{ url_for('sites.list_criteria') }}" {% if ep in ('sites.list_criteria', 'sites.detail_criterion') %}class="on"{% endif %}>Critérios</a>
-        <a href="{{ url_for('sites.index') }}#consultas">Consultas</a>
+        <a href="{{ url_for('index') }}" {% if ep == 'index' %}class="on"{% endif %}>Início</a>
+        <a href="{{ url_for('sites.get_sites') }}" {% if ep in ('sites.get_sites', 'sites.get_site_detail') %}class="on"{% endif %}>Sítios</a>
+        <a href="{{ url_for('country.get_countries') }}" {% if ep in ('country.get_countries', 'country.get_country_detail') %}class="on"{% endif %}>Países</a>
+        <a href="{{ url_for('region.get_regions') }}" {% if ep in ('region.get_regions', 'region.get_region_detail') %}class="on"{% endif %}>Regiões</a>
+        <a href="{{ url_for('criterion.get_criteria') }}" {% if ep in ('criterion.get_criteria', 'criterion.get_criterion_detail') %}class="on"{% endif %}>Critérios</a>
+        <a href="{{ url_for('index') }}#consultas">Consultas</a>
       </nav>
     </div>
   </header>
