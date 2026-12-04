@@ -1,7 +1,7 @@
 {% extends "base.html" %} {% block title %}P10 Critério mais frequente por região · Património
 Mundial{% endblock %} {% block content %}
-<div class="tag">&gt; P10 · AVANÇADO · WITH</div>
 <h1>Critério mais frequente por região</h1>
+<p class="subtitle">Consulta P10</p>
 <p class="lead">
     O critério cumprido por mais sítios em cada região (com empates, aparecem todos).
 </p>
@@ -9,7 +9,7 @@ Mundial{% endblock %} {% block content %}
 {% if region_criteria %}
 <h2>Resultados · {{ region_criteria|length }}</h2>
 <div class="overflow-auto">
-    <table>
+    <table class="wikitable">
         <thead>
             <tr>
                 <th>Região</th>
@@ -29,7 +29,7 @@ Mundial{% endblock %} {% block content %}
                 <td>
                     <a
                         href="{{ url_for('criterion.get_criterion_detail', criterion_num=region_criterion.Num) }}"
-                        >Critério {{ region_criterion.Num }} ({{ region_criterion.Type }})</a
+                        >Critério {{ region_criterion.Num|roman }} ({{ region_criterion.TypeLabel }})</a
                     >
                 </td>
                 <td class="num">{{ region_criterion.sites }}</td>

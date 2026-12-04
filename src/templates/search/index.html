@@ -1,0 +1,43 @@
+{% extends "base.html" %} {% block title %}Pesquisa: {{ search_query }} — Património Mundial da UNESCO{% endblock %}
+{% block content %}
+<h1>Resultados da pesquisa</h1>
+{% if search_query %}
+<p class="subtitle">{{ search_results|length }} sítios cujo nome contém «{{ search_query }}»</p>
+{% else %}
+<p class="subtitle">Escreva o nome de um sítio na caixa de pesquisa.</p>
+{% endif %}
+
+{% if search_results %}
+<div class="overflow-auto">
+    <table class="wikitable">
+        <thead>
+            <tr>
+                <th>Nome</th>
+                <th class="num">Inscrição</th>
+                <th class="num">Área (ha)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for site in search_results %}
+            <tr>
+                <td>
+                    <a href="{{ url_for('sites.get_site_detail', unique_num=site.UniqNum) }}">{{ site.Name|safe }}</a>
+                </td>
+                <td class="num">{{ site.DateIn }}</td>
+                <td class="num">
+                    {{ ("{:,.0f}" if site.Area >= 100 else "{:,.2f}").format(site.Area)|replace(",", " ") }}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+{% if search_query %}
+<p class="muted note">
+    Sem o que procurava? Experimente parte do nome, por exemplo «Cinque» em vez de «Cinque Terre»,
+    ou veja a <a href="{{ url_for('sites.get_sites') }}">lista de todos os sítios</a>.
+</p>
+{% endif %}
+{% endblock %}

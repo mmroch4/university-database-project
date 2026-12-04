@@ -15,8 +15,20 @@ class Criterion:
         self.type = type.strip()
         self.description = description.strip()
 
+        if type == "C":
+            self.type_label = "Cultural"
+        elif type == "N":
+            self.type_label = "Natural"
+        else:
+            raise ValueError("CRITERION: Invalid criterion type: " + type)
+
     def to_row(self):
-        return {"Num": self.id, "Type": self.type, "Descr": self.description}
+        return {
+            "Num": self.id,
+            "Type": self.type,
+            "TypeLabel": self.type_label,
+            "Descr": self.description,
+        }
 
 
 CRITERIONS = {
@@ -556,7 +568,7 @@ def generate_seed(data: pandas.DataFrame):
     sql += generate_table_seed(
         "CRITERION",
         models["CRITERION"],
-        ("Num", "Type", "Descr"),
+        ("Num", "Type", "TypeLabel", "Descr"),
     )
     sql += generate_table_seed(
         "DOSSIER",

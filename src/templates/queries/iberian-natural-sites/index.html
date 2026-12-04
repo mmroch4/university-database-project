@@ -1,13 +1,13 @@
 {% extends "base.html" %} {% block title %}P05 Sítios naturais em Portugal e Espanha · Património
 Mundial{% endblock %} {% block content %}
-<div class="tag">&gt; P05 · MÉDIO · DISTINCT</div>
 <h1>Sítios naturais em Portugal e Espanha</h1>
+<p class="subtitle">Consulta P05</p>
 <p class="lead">Sítios em Portugal ou Espanha que cumprem pelo menos um critério natural.</p>
 
 {% if sites %}
 <h2>Resultados · {{ sites|length }}</h2>
 <div class="overflow-auto">
-    <table>
+    <table class="wikitable">
         <thead>
             <tr>
                 <th>Sítio</th>

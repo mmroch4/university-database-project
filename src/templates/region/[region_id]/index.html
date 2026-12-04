@@ -1,15 +1,47 @@
 {% extends "base.html" %} {% block title %}{{ region.Name }} — Património Mundial{% endblock %}
+{% block toc %}
+<li><a href="#paises">Países na região</a></li>
+{% endblock %}
 {% block content %}
+<p class="crumbs"><a href="{{ url_for('region.get_regions') }}">Regiões</a> › {{ region.Name }}</p>
 <h1>{{ region.Name }}</h1>
-<h2>Países na região</h2>
-<ul>
-    {% for country in countries %}
-    <li>
-        <a href="{{ url_for('country.get_country_detail', country_id=country.ID) }}"
-            >{{ country.Name }}</a
-        >
-        ({{ country.TotalSites }} sítios)
-    </li>
-    {% endfor %}
-</ul>
+<p class="subtitle">Região da UNESCO</p>
+
+<table class="infobox">
+    <caption>{{ region.Name }}</caption>
+    <tbody>
+        <tr>
+            <th scope="row">Países</th>
+            <td>{{ countries|length }}</td>
+        </tr>
+        <tr>
+            <th scope="row">Sítios</th>
+            <td>{{ countries|sum(attribute='TotalSites') }}</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="paises">Países na região</h2>
+<div class="overflow-auto">
+    <table class="wikitable">
+        <thead>
+            <tr>
+                <th>País</th>
+                <th>Sítios</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for country in countries %}
+            <tr>
+                <td>
+                    <a href="{{ url_for('country.get_country_detail', country_id=country.ID) }}"
+                        >{{ country.Name }}</a
+                    >
+                </td>
+                <td class="num">{{ country.TotalSites }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
 {% endblock %}

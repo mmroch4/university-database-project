@@ -1,13 +1,32 @@
 {% extends "base.html" %} {% block title %}{{ title }} — Património Mundial{% endblock %} {% block
 content %}
 <h1>{{ title }}</h1>
-<ul>
-    {% for site in sites %}
-    <li>
-        <a href="{{ url_for('sites.get_site_detail', unique_num=site.UniqNum) }}">{{ site.Name|safe }}</a>
-        — Inscrição: {{ site.DateIn }} | Área: {{ ("{:,.0f}" if site.Area >= 100 else
-        "{:,.2f}").format(site.Area)|replace(",", " ") }} ha
-    </li>
-    {% endfor %}
-</ul>
+<p class="subtitle">{{ sites|length }} sítios classificados</p>
+<div class="overflow-auto">
+    <table class="wikitable wide">
+        <thead>
+            <tr>
+                <th>Sítio</th>
+                <th>Inscrição</th>
+                <th>Área (ha)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for site in sites %}
+            <tr>
+                <td>
+                    <a href="{{ url_for('sites.get_site_detail', unique_num=site.UniqNum) }}"
+                        >{{ site.Name|safe }}</a
+                    >
+                </td>
+                <td class="num">{{ site.DateIn }}</td>
+                <td class="num">
+                    {{ ("{:,.0f}" if site.Area >= 100 else "{:,.2f}").format(site.Area)|replace(",",
+                    " ") }}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
 {% endblock %}

@@ -251,7 +251,7 @@ def most_frequent_criterion_by_region(minimum_sites: int = 20):
             """
         WITH Counts AS (
             SELECT REGION.ID AS RegionID, REGION.Name AS RegionName,
-                   CRITERION.Num, CRITERION.Type,
+                   CRITERION.Num, CRITERION.Type, CRITERION.TypeLabel,
                    COUNT(DISTINCT SITE.UniqNum) AS sites
             FROM REGION
             JOIN COUNTRY ON REGION.ID = COUNTRY.Reg
@@ -266,7 +266,7 @@ def most_frequent_criterion_by_region(minimum_sites: int = 20):
             GROUP BY RegionID
         )
         SELECT Counts.RegionID, Counts.RegionName,
-               Counts.Num, Counts.Type, sites
+               Counts.Num, Counts.Type, Counts.TypeLabel, sites
         FROM Counts
         JOIN Maxima ON Counts.RegionID = Maxima.RegionID
         WHERE max_sites >= ? AND sites = max_sites
@@ -339,7 +339,7 @@ def find_criteria_by_site(unique_num: int):
         db.get_db()
         .execute(
             """
-        SELECT CRITERION.Num, CRITERION.Type, CRITERION.Descr
+        SELECT CRITERION.Num, CRITERION.Type, CRITERION.TypeLabel, CRITERION.Descr
         FROM APPLIES_TO
         JOIN CRITERION ON APPLIES_TO.Crit = CRITERION.Num
         WHERE APPLIES_TO.Site = ?
@@ -505,7 +505,7 @@ def find_all_criteria():
     return (
         db.get_db()
         .execute("""
-        SELECT Num, Type, Descr
+        SELECT Num, Type, TypeLabel, Descr
         FROM CRITERION
         ORDER BY Num
     """)
@@ -518,7 +518,7 @@ def find_criterion_by_num(criterion_num: int):
         db.get_db()
         .execute(
             """
-        SELECT Num, Type, Descr
+        SELECT Num, Type, TypeLabel, Descr
         FROM CRITERION
         WHERE Num = ?
     """,

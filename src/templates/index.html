@@ -1,104 +1,36 @@
-{% extends "base.html" %} {% block title %}Início — Património Mundial{% endblock %} {% block
-content %}
-<section class="hero">
-    <div class="tag">&gt; TERMINAL DE CONSULTA</div>
-    <h1>Património Mundial <em>da UNESCO</em></h1>
-    <p class="lead">
-        Explore os sítios classificados, os países onde se situam e os critérios que justificaram a
-        sua inscrição.
-    </p>
+{% extends "base.html" %} {% block title %}Património Mundial da UNESCO{% endblock %}
+{% block toc %}
+<li><a href="#explorar">Explorar</a></li>
+<li><a href="#regioes">Regiões</a></li>
+<li><a href="#consultas">Consultas</a></li>
+{% endblock %}
+{% block content %}
+<h2 id="explorar">Explorar</h2>
+<ul>
+    <li><a href="{{ url_for('sites.get_sites') }}">Sítios</a> — lista de todos os sítios, com ano de inscrição e área</li>
+    <li><a href="{{ url_for('country.get_countries') }}">Países</a> — cada país com o código ISO, a região e os seus sítios</li>
+    <li><a href="{{ url_for('region.get_regions') }}">Regiões</a> — os países de cada região e o total de sítios</li>
+    <li><a href="{{ url_for('criterion.get_criteria') }}">Critérios</a> — culturais (1–6) e naturais (7–10), com os sítios que os cumprem</li>
+</ul>
 
-    <form class="search" method="get" action="{{ url_for('index') }}">
-        <label class="pr" for="q">&gt;_</label>
-        <input
-            id="q"
-            name="q"
-            type="text"
-            value="{{ search_query }}"
-            placeholder="Pesquisar sítio por nome, ex.: Porto"
-        />
-        <button type="submit">Pesquisar</b\utton>
-    </form>
+<h2 id="regioes">Regiões</h2>
+<ul class="columns">
+    {% for region in regions %}
+    <li><a href="{{ url_for('region.get_region_detail', region_id=region.ID) }}">{{ region.Name }}</a></li>
+    {% endfor %}
+</ul>
 
-    {% if search_results is not none %}
-    <div class="results">
-        <h2>Resultados para “{{ search_query }}” · {{ search_results|length }}</h2>
-        {% if search_results %}
-        <ul>
-            {% for s in search_results %}
-            <li>
-                <a href="{{ url_for('sites.get_site_detail', unique_num=s.UniqNum) }}"
-                    >{{ s.Name }}</a
-                >
-                <span class="muted">· {{ s.DateIn }}</span>
-            </li>
-            {% endfor %}
-        </ul>
-        {% else %}
-        <p class="muted">Sem resultados.</p>
-        {% endif %}
-    </div>
-    {% endif %}
-</section>
-
-<div class="grid">
-    <section class="panel">
-        <div class="ph">Explorar dados <span>4 tabelas</span></div>
-        <div class="cards">
-            <a class="card" href="{{ url_for('sites.get_sites') }}"
-                ><b>Sítios</b><small>/site</small>
-                <p>Todos os sítios classificados</p></a
-            >
-            <a class="card" href="{{ url_for('country.get_countries') }}"
-                ><b>Países</b><small>/country</small>
-                <p>Países com sítios inscritos</p></a
-            >
-            <a class="card" href="{{ url_for('region.get_regions') }}"
-                ><b>Regiões</b><small>/region</small>
-                <p>As 5 regiões da UNESCO</p></a
-            >
-            <a class="card" href="{{ url_for('criterion.get_criteria') }}"
-                ><b>Critérios</b><small>/criterion</small>
-                <p>Os 10 critérios de seleção</p></a
-            >
-        </div>
-    </section>
-
-    <section class="panel" id="consultas">
-        <div class="ph">Consultas <span>10 interrogações SQL</span></div>
-        <div class="lvl">BÁSICO</div>
-        <a class="q" href="{{ url_for('sites.get_large_sites') }}"
-            ><code>P01</code><span>Sítios grandes, 1980 a 1985</span><em>BETWEEN</em></a
-        >
-        <a class="q" href="{{ url_for('sites.get_cathedral_sites') }}"
-            ><code>P02</code><span>Sítios com “Cathedral” no nome</span><em>LIKE</em></a
-        >
-        <a class="q" href="{{ url_for('sites.get_sites_in_danger_since_2015') }}"
-            ><code>P03</code><span>Em perigo desde 2015</span><em>JOIN</em></a
-        >
-        <div class="lvl">MÉDIO</div>
-        <a class="q" href="{{ url_for('country.get_top_countries') }}"
-            ><code>P04</code><span>Top 10 países com mais sítios</span><em>GROUP BY</em></a
-        >
-        <a class="q" href="{{ url_for('sites.get_iberian_natural_sites') }}"
-            ><code>P05</code><span>Sítios naturais em Portugal e Espanha</span><em>DISTINCT</em></a
-        >
-        <a class="q" href="{{ url_for('sites.get_sites_by_decade') }}"
-            ><code>P06</code><span>Sítios por década</span><em>AVG</em></a
-        >
-        <div class="lvl">AVANÇADO</div>
-        <a class="q" href="{{ url_for('region.get_recent_regions') }}"
-            ><code>P07</code><span>Regiões com mais inscrições desde 2000</span><em>HAVING</em></a
-        >
-        <a class="q" href="{{ url_for('country.get_countries_without_natural_sites') }}"
-            ><code>P08</code><span>Países sem sítios naturais</span><em>NOT IN</em></a
-        >
-        <a class="q" href="{{ url_for('country.get_countries_with_only_natural_sites') }}"
-            ><code>P09</code><span>Países só com sítios naturais</span><em>DUPLA NEGAÇÃO</em></a
-        >
-        <a class="q" href="{{ url_for('criterion.get_most_frequent_criterion') }}"
-            ><code>P10</code><span>Critério mais frequente por região</span><em>WITH</em></a
-        >
-    </section>
-</div>
+<h2 id="consultas">Consultas</h2>
+<ol>
+    <li><a href="{{ url_for('sites.get_large_sites') }}">Sítios grandes, 1980 a 1985</a></li>
+    <li><a href="{{ url_for('sites.get_cathedral_sites') }}">Sítios com “Cathedral” no nome</a></li>
+    <li><a href="{{ url_for('sites.get_sites_in_danger_since_2015') }}">Em perigo desde 2015</a></li>
+    <li><a href="{{ url_for('country.get_top_countries') }}">Top 10 países com mais sítios</a></li>
+    <li><a href="{{ url_for('sites.get_iberian_natural_sites') }}">Sítios naturais em Portugal e Espanha</a></li>
+    <li><a href="{{ url_for('sites.get_sites_by_decade') }}">Sítios por década</a></li>
+    <li><a href="{{ url_for('region.get_recent_regions') }}">Regiões com mais inscrições desde 2000</a></li>
+    <li><a href="{{ url_for('country.get_countries_without_natural_sites') }}">Países sem sítios naturais</a></li>
+    <li><a href="{{ url_for('country.get_countries_with_only_natural_sites') }}">Países só com sítios naturais</a></li>
+    <li><a href="{{ url_for('criterion.get_most_frequent_criterion') }}">Critério mais frequente por região</a></li>
+</ol>
 {% endblock %}

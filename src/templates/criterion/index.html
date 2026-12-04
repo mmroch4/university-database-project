@@ -1,14 +1,30 @@
 {% extends "base.html" %} {% block title %}Critérios — Património Mundial{% endblock %} {% block
 content %}
 <h1>Critérios</h1>
-<ul>
-    {% for criterion in criteria %}
-    <li>
-        <a href="{{ url_for('criterion.get_criterion_detail', criterion_num=criterion.Num) }}"
-            >Critério {{ criterion.Num }} ({{ criterion.Type }})</a
-        >
-        — {{ criterion.Descr }}
-    </li>
-    {% endfor %}
-</ul>
+<p class="subtitle">Critérios de seleção</p>
+<div class="overflow-auto">
+    <table class="wikitable">
+        <thead>
+            <tr>
+                <th>Critério</th>
+                <th>Tipo</th>
+                <th>Descrição</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for criterion in criteria %}
+            <tr>
+                <td class="num">
+                    <a
+                        href="{{ url_for('criterion.get_criterion_detail', criterion_num=criterion.Num) }}"
+                        >Critério {{ criterion.Num|roman }}</a
+                    >
+                </td>
+                <td>{{ criterion.TypeLabel }}</td>
+                <td>{{ criterion.Descr }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
 {% endblock %}

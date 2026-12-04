@@ -1,13 +1,13 @@
 {% extends "base.html" %} {% block title %}P04 Top 10 países com mais sítios · Património
 Mundial{% endblock %} {% block content %}
-<div class="tag">&gt; P04 · MÉDIO · GROUP BY</div>
 <h1>Top 10 países com mais sítios</h1>
+<p class="subtitle">Consulta P04</p>
 <p class="lead">Os países com mais sítios classificados.</p>
 
 {% if countries %}
 <h2>Resultados · {{ countries|length }}</h2>
 <div class="overflow-auto">
-    <table>
+    <table class="wikitable">
         <thead>
             <tr>
                 <th>País</th>

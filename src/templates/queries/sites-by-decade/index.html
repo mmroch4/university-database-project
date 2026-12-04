@@ -1,13 +1,13 @@
 {% extends "base.html" %} {% block title %}P06 Sítios por década · Património Mundial{% endblock %}
 {% block content %}
-<div class="tag">&gt; P06 · MÉDIO · GROUP BY</div>
 <h1>Sítios por década</h1>
+<p class="subtitle">Consulta P06</p>
 <p class="lead">Quantos sítios foram inscritos em cada década e a sua área média.</p>
 
 {% if decades %}
 <h2>Resultados · {{ decades|length }}</h2>
 <div class="overflow-auto">
-    <table>
+    <table class="wikitable">
         <thead>
             <tr>
                 <th>Década</th>

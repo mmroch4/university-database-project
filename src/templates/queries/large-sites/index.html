@@ -1,7 +1,7 @@
 {% extends "base.html" %} {% block title %}P01 Sítios grandes, 1980 a 1985 · Património Mundial{%
 endblock %} {% block content %}
-<div class="tag">&gt; P01 · BÁSICO · BETWEEN</div>
 <h1>Sítios grandes, 1980 a 1985</h1>
+<p class="subtitle">Consulta P01</p>
 <p class="lead">
     Sítios inscritos entre 1980 e 1985 com área superior a 1 000 000 hectares, do maior para o
     menor.
@@ -10,7 +10,7 @@ endblock %} {% block content %}
 {% if sites %}
 <h2>Resultados · {{ sites|length }}</h2>
 <div class="overflow-auto">
-    <table>
+    <table class="wikitable">
         <thead>
             <tr>
                 <th>Sítio</th>

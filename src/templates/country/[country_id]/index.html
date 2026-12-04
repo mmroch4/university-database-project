@@ -1,28 +1,70 @@
 {% extends "base.html" %} {% block title %}{{ country.Name }} — Património Mundial{% endblock %}
-{% block content %}
-<h1>{{ country.Name }}</h1>
-<p>
-    <strong>Região:</strong>
-    <a href="{{ url_for('region.get_region_detail', region_id=country.Reg) }}"
-        >{{ country.RegionName }}</a
-    >
-</p>
-{% if country.ISO %}
-<p><strong>ISO:</strong> {{ country.ISO }}</p>
-{% endif %} {% if country.UDNP %}
-<p><strong>UDNP:</strong> {{ country.UDNP }}</p>
-{% endif %}
-
-<h2>Sítios neste país</h2>
-<ul>
-    {% for site in sites %}
-    <li>
-        <a href="{{ url_for('sites.get_site_detail', unique_num=site.UniqNum) }}">{{ site.Name }}</a>
-        ({{ site.DateIn }}, {{ ("{:,.0f}" if site.Area >= 100 else
-        "{:,.2f}").format(site.Area)|replace(",", " ") }} ha)
-    </li>
-    {% else %}
-    <li>Sem sítios associados.</li>
-    {% endfor %}
-</ul>
+{% block toc %}
+<li><a href="#sitios">Sítios neste país</a></li>
 {% endblock %}
+{% block content %}
+<p class="crumbs"><a href="{{ url_for('country.get_countries') }}">Países</a> › {{ country.Name }}</p>
+<h1>{{ country.Name }}</h1>
+<p class="subtitle">País</p>
+
+<table class="infobox">
+    <caption>{{ country.Name }}</caption>
+    <tbody>
+        <tr>
+            <th scope="row">Região</th>
+            <td>
+                <a href="{{ url_for('region.get_region_detail', region_id=country.Reg) }}"
+                    >{{ country.RegionName }}</a
+                >
+            </td>
+        </tr>
+        {% if country.ISO %}
+        <tr>
+            <th scope="row">ISO</th>
+            <td>{{ country.ISO }}</td>
+        </tr>
+        {% endif %} {% if country.UDNP %}
+        <tr>
+            <th scope="row">UDNP</th>
+            <td>{{ country.UDNP }}</td>
+        </tr>
+        {% endif %}
+        <tr>
+            <th scope="row">Sítios</th>
+            <td>{{ sites|length }}</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="sitios">Sítios neste país</h2>
+{% if sites %}
+<div class="overflow-auto">
+    <table class="wikitable">
+        <thead>
+            <tr>
+                <th>Sítio</th>
+                <th>Inscrição</th>
+                <th>Área (ha)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for site in sites %}
+            <tr>
+                <td>
+                    <a href="{{ url_for('sites.get_site_detail', unique_num=site.UniqNum) }}"
+                        >{{ site.Name }}</a
+                    >
+                </td>
+                <td class="num">{{ site.DateIn }}</td>
+                <td class="num">
+                    {{ ("{:,.0f}" if site.Area >= 100 else "{:,.2f}").format(site.Area)|replace(",",
+                    " ") }}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<p class="muted">Sem sítios associados.</p>
+{% endif %} {% endblock %}

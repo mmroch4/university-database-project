@@ -1,59 +1,181 @@
-{% extends "base.html" %} {% block title %}{{ site.Name }} — Património Mundial{% endblock %} {%
-block content %}
-<h1>{{ site.Name }}</h1>
-<p><strong>ID único:</strong> {{ site.UniqNum }}</p>
-<p><strong>Ano de inscrição:</strong> {{ site.DateIn }}</p>
-<p>
-    <strong>Área:</strong> {{ ("{:,.0f}" if site.Area >= 100 else
-    "{:,.2f}").format(site.Area)|replace(",", " ") }} ha
-</p>
-<p><strong>Coordenadas:</strong> {{ site.Lat }}, {{ site.Long }}</p>
-<div><strong>Descrição:</strong> {{ site.Desc | safe }}</div>
+{% extends "base.html" %} {% block title %}{{ site.Name }} — Património Mundial{% endblock %} {% block toc %}
+<li><a href="#descricao">Descrição</a></li>
+{% if site.Just %}<li><a href="#justificacao">Justificação</a></li>{% endif %}
+<li><a href="#paises">Países e regiões</a></li>
+<li><a href="#criterios">Critérios</a></li>
+<li><a href="#perigo">Períodos de perigo</a></li>
+{% endblock %}
+{%
+block content %} {% set types = criterions|map(attribute='Type')|unique|list %} {% set kind = 'M' if
+types|length > 1 else (types[0] if types else '') %}
+<p class="crumbs"><a href="{{ url_for('sites.get_sites') }}">Sítios</a> › N.º {{ site.UniqNum }}</p>
+<h1 style="margin-bottom: 18px;">{{ site.Name | safe }}</h1>
+
+<table class="infobox{% if kind %} type-{{ kind }}{% endif %}">
+    <caption>
+        {{ site.Name | safe }}
+    </caption>
+    <tbody>
+        {% if kind %}
+        <tr>
+            <th scope="row">Tipo</th>
+            <td>{{ {'C': 'Cultural', 'N': 'Natural', 'M': 'Misto'}[kind] }}</td>
+        </tr>
+        {% endif %}
+        <tr>
+            <th scope="row">ID único</th>
+            <td>{{ site.UniqNum }}</td>
+        </tr>
+        <tr>
+            <th scope="row">Ano de inscrição</th>
+            <td>{{ site.DateIn }}</td>
+        </tr>
+        <tr>
+            <th scope="row">Área</th>
+            <td>
+                {{ ("{:,.0f}" if site.Area >= 100 else "{:,.2f}").format(site.Area)|replace(",", "
+                ") }} ha
+            </td>
+        </tr>
+        <tr>
+            <th scope="row">Coordenadas</th>
+            <td><a target="_blank" href="https://www.google.com/maps/search/?api=1&query={{ site.Lat }},{{ site.Long }}">{{ site.Lat }}, {{ site.Long }}</a></td>
+        </tr>
+        <tr>
+            <th scope="row">{{ 'Países' if countries|length > 1 else 'País' }}</th>
+            <td>
+                {% for country in countries %}
+                <a href="{{ url_for('country.get_country_detail', country_id=country.ID) }}"
+                    >{{ country.Name }}</a
+                >{% if not loop.last %}<br />{% endif %} {% else %}
+                <span class="muted">Sem país associado.</span>
+                {% endfor %}
+            </td>
+        </tr>
+        <tr>
+            <th scope="row">Critérios</th>
+            <td>
+                {% for criterion in criterions %}
+                <a
+                    href="{{ url_for('criterion.get_criterion_detail', criterion_num=criterion.Num) }}"
+                    >({{ criterion.Num|roman }})</a
+                >{% if not loop.last %}, {% endif %} {% else %}
+                <span class="muted">Sem critérios registados.</span>
+                {% endfor %}
+            </td>
+        </tr>
+        <tr>
+            <th scope="row">Em perigo</th>
+            <td>
+                {% for danger_period in danger_periods %} {{ danger_period.Start }}–{{
+                danger_period.End or "atualidade" }}{% if not loop.last %}<br />{% endif %} {% else
+                %} Não {% endfor %}
+            </td>
+        </tr>
+        {% if dossier %}
+        <tr class="section">
+            <th colspan="2" scope="colgroup">Dossier</th>
+        </tr>
+        <tr>
+            <th scope="row">IdNo</th>
+            <td>{{ dossier.IdNo }}</td>
+        </tr>
+        {% if dossier.RevBis %}
+        <tr>
+            <th scope="row">RevBis</th>
+            <td>{{ dossier.RevBis }}</td>
+        </tr>
+        {% endif %} {% endif %}
+    </tbody>
+</table>
+
+<h2 id="descricao">Descrição</h2>
+<div class="prose">{{ site.Desc | safe }}</div>
+
 {% if site.Just %}
-<div><strong>Justificação:</strong> {{ site.Just | safe }}</div>
-{% endif %} {% if dossier %}
-<h2>Dossier</h2>
-<p>IdNo: {{ dossier.IdNo }}{% if dossier.RevBis %} | RevBis: {{ dossier.RevBis }}{% endif %}</p>
+<h2 id="justificacao">Justificação</h2>
+<div class="prose">{{ site.Just | safe }}</div>
 {% endif %}
 
-<h2>Países e Regiões</h2>
-<ul>
-    {% for country in countries %}
-    <li>
-        <a href="{{ url_for('country.get_country_detail', country_id=country.ID) }}"
-            >{{ country.Name }}</a
-        >
-        (<a href="{{ url_for('region.get_region_detail', region_id=country.RegionID) }}"
-            >{{ country.RegionName }}</a
-        >)
-    </li>
-    {% else %}
-    <li>Sem país associado.</li>
-    {% endfor %}
-</ul>
+<h2 id="paises">Países e regiões</h2>
+{% if countries %}
+<table class="wikitable">
+    <thead>
+        <tr>
+            <th>País</th>
+            <th>Região</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for country in countries %}
+        <tr>
+            <td>
+                <a href="{{ url_for('country.get_country_detail', country_id=country.ID) }}"
+                    >{{ country.Name }}</a
+                >
+            </td>
+            <td>
+                <a href="{{ url_for('region.get_region_detail', region_id=country.RegionID) }}"
+                    >{{ country.RegionName }}</a
+                >
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p class="muted">Sem país associado.</p>
+{% endif %}
 
-<h2>Critérios</h2>
-<ul>
-    {% for criterion in criterions %}
-    <li>
-        <a href="{{ url_for('criterion.get_criterion_detail', criterion_num=criterion.Num) }}"
-            >Critério {{ criterion.Num }} ({{ criterion.Type }})</a
-        >: {{ criterion.Descr }}
-    </li>
-    {% else %}
-    <li>Sem critérios registados.</li>
-    {% endfor %}
-</ul>
+<h2 id="criterios">Critérios</h2>
+{% if criterions %}
+<table class="wikitable">
+    <thead>
+        <tr>
+            <th>Critério</th>
+            <th>Tipo</th>
+            <th>Descrição</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for criterion in criterions %}
+        <tr>
+            <td class="num">
+                <a
+                    href="{{ url_for('criterion.get_criterion_detail', criterion_num=criterion.Num) }}"
+                    >Critério {{ criterion.Num|roman }}</a
+                >
+            </td>
+            <td>{{ criterion.TypeLabel }}</td>
+            <td>{{ criterion.Descr }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p class="muted">Sem critérios registados.</p>
+{% endif %}
 
-<h2>Períodos de Perigo</h2>
-<ul>
-    {% for danger_period in danger_periods %}
-    <li>
-        Período {{ danger_period.Period }}: {{ danger_period.Start }} até {{ danger_period.End or
-        "Atualidade" }}
-    </li>
-    {% else %}
-    <li>Sem registo de perigo.</li>
-    {% endfor %}
-</ul>
-{% endblock %}
+<h2 id="perigo">Períodos de perigo</h2>
+{% if danger_periods %}
+<table class="wikitable">
+    <thead>
+        <tr>
+            <th>Período</th>
+            <th>Início</th>
+            <th>Fim</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for danger_period in danger_periods %}
+        <tr>
+            <td class="num">{{ danger_period.Period }}</td>
+            <td class="num">{{ danger_period.Start }}</td>
+            <td class="num">{{ danger_period.End or "Atualidade" }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p class="muted">Sem registo de perigo.</p>
+{% endif %} {% endblock %}

@@ -1,7 +1,7 @@
 {% extends "base.html" %} {% block title %}P02 Sítios com “Cathedral” no nome · Património
 Mundial{% endblock %} {% block content %}
-<div class="tag">&gt; P02 · BÁSICO · LIKE</div>
 <h1>Sítios com “Cathedral” no nome</h1>
+<p class="subtitle">Consulta P02</p>
 <p class="lead">
     Sítios cujo nome contém a palavra “Cathedral”, dos mais recentes para os mais antigos.
 </p>
@@ -9,7 +9,7 @@ Mundial{% endblock %} {% block content %}
 {% if sites %}
 <h2>Resultados · {{ sites|length }}</h2>
 <div class="overflow-auto">
-    <table>
+    <table class="wikitable">
         <thead>
             <tr>
                 <th>Sítio</th>

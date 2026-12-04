@@ -3,31 +3,51 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Património Mundial{% endblock %}</title>
+  <title>{% block title %}Património Mundial da UNESCO{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
   {% set ep = request.endpoint or '' %}
-  <header>
-    <div class="wrap bar">
-      <a class="brand" href="{{ url_for('index') }}"><b></b>UNESCO <span>// ARQUIVO DO PATRIMÓNIO MUNDIAL</span></a>
-      <nav>
-        <a href="{{ url_for('index') }}" {% if ep == 'index' %}class="on"{% endif %}>Início</a>
-        <a href="{{ url_for('sites.get_sites') }}" {% if ep in ('sites.get_sites', 'sites.get_site_detail') %}class="on"{% endif %}>Sítios</a>
-        <a href="{{ url_for('country.get_countries') }}" {% if ep in ('country.get_countries', 'country.get_country_detail') %}class="on"{% endif %}>Países</a>
-        <a href="{{ url_for('region.get_regions') }}" {% if ep in ('region.get_regions', 'region.get_region_detail') %}class="on"{% endif %}>Regiões</a>
-        <a href="{{ url_for('criterion.get_criteria') }}" {% if ep in ('criterion.get_criteria', 'criterion.get_criterion_detail') %}class="on"{% endif %}>Critérios</a>
-        <a href="{{ url_for('index') }}#consultas">Consultas</a>
+  <div class="wrap">
+    <header class="site-header">
+      <a class="site-title" href="{{ url_for('index') }}">Património Mundial da UNESCO</a>
+      <nav class="site-nav" aria-label="Navegação principal">
+        <a href="{{ url_for('sites.get_sites') }}" {% if ep in ('sites.get_sites', 'sites.get_site_detail') %}class="on" aria-current="page"{% endif %}>Sítios</a>
+        <a href="{{ url_for('country.get_countries') }}" {% if ep in ('country.get_countries', 'country.get_country_detail') %}class="on" aria-current="page"{% endif %}>Países</a>
+        <a href="{{ url_for('region.get_regions') }}" {% if ep in ('region.get_regions', 'region.get_region_detail') %}class="on" aria-current="page"{% endif %}>Regiões</a>
+        <a href="{{ url_for('criterion.get_criteria') }}" {% if ep in ('criterion.get_criteria', 'criterion.get_criterion_detail') %}class="on" aria-current="page"{% endif %}>Critérios</a>
+        <form class="nav-search" method="get" action="{{ url_for('search') }}" role="search">
+          <label for="q-nav" class="visually-hidden">Pesquisar sítio</label>
+          <input id="q-nav" name="q" type="search" placeholder="Pesquisar sítios" value="{{ search_query or '' }}">
+          <button type="submit">Pesquisar</button>
+        </form>
       </nav>
+    </header>
+
+    {% if self.toc()|trim %}
+    <div class="layout">
+      <aside class="toc" aria-label="Nesta página">
+        <h2>Nesta página</h2>
+        <ul>
+          <li><a href="#topo">(Topo)</a></li>
+          {% block toc %}{% endblock %}
+        </ul>
+      </aside>
+      <main class="content" id="topo">
+        {% block content %}{% endblock %}
+      </main>
     </div>
-  </header>
+    {% else %}
+    <main class="content" id="topo">
+      {{ self.content() }}
+    </main>
+    {% endif %}
 
-  <main class="wrap">
-    {% block content %}{% endblock %}
-  </main>
-
-  <footer>
-    <div class="wrap"><div>PROJETO BD · CC2005 · FCUP</div><div>SQLITE + FLASK</div></div>
-  </footer>
+    <footer class="site-footer">
+      <div>Faculdade de Ciências da Universidade do Porto (FCUP)</div>
+      <div>Bases de Dados · CC2005</div>
+      <div>Integrantes: Miguel Rocha, Vasco Barbosa, Victor Arouche, Dinis Silvério</div>
+    </footer>
+  </div>
 </body>
 </html>

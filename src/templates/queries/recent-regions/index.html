@@ -1,7 +1,7 @@
 {% extends "base.html" %} {% block title %}P07 Regiões com mais inscrições desde 2000 · Património
 Mundial{% endblock %} {% block content %}
-<div class="tag">&gt; P07 · AVANÇADO · WHERE + HAVING</div>
 <h1>Regiões com mais inscrições desde 2000</h1>
+<p class="subtitle">Consulta P07</p>
 <p class="lead">
     Regiões com pelo menos 50 sítios inscritos a partir de 2000: quantos sítios, em quantos países
     e a maior área.
@@ -10,7 +10,7 @@ Mundial{% endblock %} {% block content %}
 {% if regions %}
 <h2>Resultados · {{ regions|length }}</h2>
 <div class="overflow-auto">
-    <table>
+    <table class="wikitable">
         <thead>
             <tr>
                 <th>Região</th>
