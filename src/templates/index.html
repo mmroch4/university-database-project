@@ -1,45 +1,57 @@
 {% extends "base.html" %}
 {% block title %}Início — Património Mundial{% endblock %}
 {% block content %}
-  <h1>Património Mundial da UNESCO</h1>
+  <section class="hero">
+    <div class="tag">&gt; TERMINAL DE CONSULTA</div>
+    <h1>Património Mundial <em>da UNESCO</em></h1>
+    <p class="lead">Explore os sítios classificados, os países onde se situam e os critérios que justificaram a sua inscrição.</p>
 
-  <form method="get" action="{{ url_for('sites.index') }}">
-    <label for="q">Pesquisar sítio por nome:</label>
-    <input id="q" name="q" type="text" value="{{ termo }}">
-    <button type="submit">Pesquisar</button>
-  </form>
+    <form class="search" method="get" action="{{ url_for('sites.index') }}">
+      <label class="pr" for="q">&gt;_</label>
+      <input id="q" name="q" type="text" value="{{ termo }}" placeholder="Pesquisar sítio por nome, ex.: Porto">
+      <button type="submit">Pesquisar</button>
+    </form>
 
-  {% if resultados_pesquisa is not none %}
-    <h2>Resultados para “{{ termo }}”</h2>
-    {% if resultados_pesquisa %}
-      <ul>
-        {% for s in resultados_pesquisa %}
-          <li>
-            <a href="{{ url_for('sites.detail_site', uniq_num=s.UniqNum) }}">{{ s.Name }}</a>
-            ({{ s.DateIn }})
-          </li>
-        {% endfor %}
-      </ul>
-    {% else %}
-      <p>Sem resultados.</p>
+    {% if resultados_pesquisa is not none %}
+      <div class="results">
+        <h2>Resultados para “{{ termo }}” · {{ resultados_pesquisa|length }}</h2>
+        {% if resultados_pesquisa %}
+          <ul>
+            {% for s in resultados_pesquisa %}
+              <li>
+                <a href="{{ url_for('sites.detail_site', uniq_num=s.UniqNum) }}">{{ s.Name }}</a>
+                <span class="muted">· {{ s.DateIn }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="muted">Sem resultados.</p>
+        {% endif %}
+      </div>
     {% endif %}
-  {% endif %}
+  </section>
 
-  <h2>Entidades</h2>
-  <ul>
-    <li><a href="{{ url_for('sites.list_sites') }}">Sítios (/site)</a></li>
-    <li><a href="{{ url_for('sites.list_countries') }}">Países (/country)</a></li>
-    <li><a href="{{ url_for('sites.list_regions') }}">Regiões (/region)</a></li>
-    <li><a href="{{ url_for('sites.list_criteria') }}">Critérios (/criterion)</a></li>
-  </ul>
+  <div class="grid">
+    <section class="panel">
+      <div class="ph">Explorar dados <span>4 tabelas</span></div>
+      <div class="cards">
+        <a class="card" href="{{ url_for('sites.list_sites') }}"><b>Sítios</b><small>/site</small><p>Todos os sítios classificados</p></a>
+        <a class="card" href="{{ url_for('sites.list_countries') }}"><b>Países</b><small>/country</small><p>Países com sítios inscritos</p></a>
+        <a class="card" href="{{ url_for('sites.list_regions') }}"><b>Regiões</b><small>/region</small><p>As 5 regiões da UNESCO</p></a>
+        <a class="card" href="{{ url_for('sites.list_criteria') }}"><b>Critérios</b><small>/criterion</small><p>Os 10 critérios de seleção</p></a>
+      </div>
+    </section>
 
-  <h2>Consultas</h2>
-  <ul>
-    <li><a href="{{ url_for('sites.sitios_grandes') }}">Sítios grandes (1980–1985, &gt; 1 000 000 ha)</a></li>
-    <li><a href="{{ url_for('sites.nome_cathedral') }}">Sítios com “Cathedral” no nome</a></li>
-    <li><a href="{{ url_for('sites.perigo_2015') }}">Em perigo (sem fim, início ≥ 2015)</a></li>
-    <li><a href="{{ url_for('sites.top_paises') }}">Top 10 países com mais sítios</a></li>
-    <li><a href="{{ url_for('sites.por_decada') }}">Sítios inscritos por década</a></li>
-    <li><a href="{{ url_for('sites.varios_perigos') }}">Sítios com vários períodos de perigo</a></li>
-  </ul>
+    <section class="panel" id="consultas">
+      <div class="ph">Consultas <span>interrogações SQL</span></div>
+      <div class="lvl">BÁSICO</div>
+      <a class="q" href="{{ url_for('sites.sitios_grandes') }}"><code>P01</code><span>Sítios grandes, 1980 a 1985</span><em>BETWEEN</em></a>
+      <a class="q" href="{{ url_for('sites.nome_cathedral') }}"><code>P02</code><span>Sítios com “Cathedral” no nome</span><em>LIKE</em></a>
+      <a class="q" href="{{ url_for('sites.perigo_2015') }}"><code>P03</code><span>Em perigo desde 2015</span><em>JOIN</em></a>
+      <div class="lvl">MÉDIO</div>
+      <a class="q" href="{{ url_for('sites.top_paises') }}"><code>P04</code><span>Top 10 países com mais sítios</span><em>GROUP BY</em></a>
+      <a class="q" href="{{ url_for('sites.por_decada') }}"><code>P05</code><span>Sítios inscritos por década</span><em>COUNT</em></a>
+      <a class="q" href="{{ url_for('sites.varios_perigos') }}"><code>P06</code><span>Sítios com vários períodos de perigo</span><em>HAVING</em></a>
+    </section>
+  </div>
 {% endblock %}

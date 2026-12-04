@@ -11,14 +11,14 @@
         <thead>
           <tr>
             <th>Nome</th>
-            <th>Área (ha)</th>
+            <th class="num">Área (ha)</th>
           </tr>
         </thead>
         <tbody>
           {% for row in rows %}
             <tr>
               <td>{{ row["Name"] }}</td>
-              <td>{{ row["Area"] }}</td>
+              <td class="num">{{ ("{:,.0f}" if row["Area"] >= 100 else "{:,.2f}").format(row["Area"])|replace(",", " ") }}</td>
             </tr>
           {% endfor %}
         </tbody>

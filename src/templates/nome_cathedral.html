@@ -11,14 +11,14 @@
         <thead>
           <tr>
             <th>Nome</th>
-            <th>Ano / Data de Inscrição</th>
+            <th class="num">Inscrição</th>
           </tr>
         </thead>
         <tbody>
           {% for row in rows %}
             <tr>
               <td>{{ row["Name"] }}</td>
-              <td>{{ row["DateIn"] }}</td>
+              <td class="num">{{ row["DateIn"] }}</td>
             </tr>
           {% endfor %}
         </tbody>

@@ -11,7 +11,7 @@
     {% for s in sitios %}
       <li>
         <a href="{{ url_for('sites.detail_site', uniq_num=s.UniqNum) }}">{{ s.Name }}</a>
-        ({{ s.DateIn }}, {{ s.Area }} ha)
+        ({{ s.DateIn }}, {{ ("{:,.0f}" if s.Area >= 100 else "{:,.2f}").format(s.Area)|replace(",", " ") }} ha)
       </li>
     {% else %}
       <li>Sem sítios associados.</li>

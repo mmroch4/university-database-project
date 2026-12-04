@@ -4,7 +4,7 @@
   <h1>{{ site.Name }}</h1>
   <p><strong>ID único:</strong> {{ site.UniqNum }}</p>
   <p><strong>Ano de inscrição:</strong> {{ site.DateIn }}</p>
-  <p><strong>Área:</strong> {{ site.Area }} ha</p>
+  <p><strong>Área:</strong> {{ ("{:,.0f}" if site.Area >= 100 else "{:,.2f}").format(site.Area)|replace(",", " ") }} ha</p>
   <p><strong>Coordenadas:</strong> {{ site.Lat }}, {{ site.Long }}</p>
   <div><strong>Descrição:</strong> {{ site.Desc | safe }}</div>
   {% if site.Just %}

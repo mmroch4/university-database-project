@@ -11,14 +11,14 @@
         <thead>
           <tr>
             <th>Nome do Sítio</th>
-            <th>Início do Período de Perigo</th>
+            <th class="num">Início do perigo</th>
           </tr>
         </thead>
         <tbody>
           {% for row in rows %}
             <tr>
               <td>{{ row["Name"] }}</td>
-              <td>{{ row["Start"] }}</td>
+              <td class="num">{{ row["Start"] }}</td>
             </tr>
           {% endfor %}
         </tbody>
