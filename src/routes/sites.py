@@ -42,7 +42,7 @@ def get_large_sites():
 
 @routes.get("/queries/cathedral-sites")
 def get_cathedral_sites():
-    sites = queries.names_with(word="Cathedral")
+    sites = queries.find_sites_with_names_containing(word="Cathedral")
     return render_template("queries/cathedral-sites/index.html", sites=sites)
 
 
