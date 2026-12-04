@@ -44,7 +44,7 @@ CREATE TABLE DANGER (
         Site,
         Period
     ),
-    CHECK (Start <= End) 
+    CHECK (Start <= End)
 );
 
 CREATE TABLE SEC_DATE (
@@ -66,12 +66,12 @@ CREATE TABLE REGION (
 CREATE TABLE COUNTRY (
     ID   INTEGER PRIMARY KEY,
     Name TEXT    NOT NULL,
-    Reg  INTEGER REFERENCES REGION (ID) 
+    Reg  INTEGER REFERENCES REGION (ID)
                  NOT NULL
 );
 
 CREATE TABLE UDNP (
-    ID   INTEGER PRIMARY KEY
+    Country   INTEGER PRIMARY KEY
                  REFERENCES COUNTRY (ID) ON DELETE RESTRICT
                                          ON UPDATE CASCADE,
     UDNP TEXT
@@ -79,18 +79,18 @@ CREATE TABLE UDNP (
 
 
 CREATE TABLE ISO (
-    ID  INTEGER REFERENCES COUNTRY (ID) ON DELETE RESTRICT
+    Country  INTEGER REFERENCES COUNTRY (ID) ON DELETE RESTRICT
                                         ON UPDATE CASCADE
                 PRIMARY KEY,
     ISO TEXT
 );
 
 CREATE TABLE LOCATED_IN (
-    Site    INTEGER REFERENCES SITE (UniqNum) ON DELETE RESTRICT
+    Site    INTEGER     REFERENCES SITE (UniqNum) ON DELETE RESTRICT
                                               ON UPDATE CASCADE,
-    Country TEXT    REFERENCES COUNTRY (ID) ON DELETE RESTRICT
+    Country INTEGER    REFERENCES COUNTRY (ID) ON DELETE RESTRICT
                                               ON UPDATE CASCADE
-                    NOT NULL,
+                                              NOT NULL,
     PRIMARY KEY (
         Site,
         Country
@@ -137,7 +137,7 @@ BEGIN
                                        d.end IS NULL) ) OR
                                      (d.start < new.end AND
                                       (new.end < d.end OR
-                                       d.end IS NULL) ) ) 
-                        ), 1, 0) THEN RAISE(ABORT, 'Overlapping time periods') 
+                                       d.end IS NULL) ) )
+                        ), 1, 0) THEN RAISE(ABORT, 'Overlapping time periods')
            END;
 END;
