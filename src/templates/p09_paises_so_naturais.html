@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}P09 Países só com sítios naturais · Património Mundial{% endblock %}
+{% block content %}
+  <div class="tag">&gt; P09 · AVANÇADO · DUPLA NEGAÇÃO</div>
+  <h1>Países só com sítios naturais</h1>
+  <p class="lead">Países em que todos os sítios cumprem pelo menos um critério natural.</p>
+
+  {% if rows %}
+    <h2>Resultados · {{ rows|length }}</h2>
+    <div class="overflow-auto">
+      <table>
+        <thead>
+          <tr>
+            <th>País</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+            <tr>
+              <td><a href="{{ url_for('sites.detail_country', country_id=row.ID) }}">{{ row.Name }}</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="muted">Sem resultados.</p>
+  {% endif %}
+{% endblock %}

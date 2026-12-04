@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}P05 Sítios naturais em Portugal e Espanha · Património Mundial{% endblock %}
+{% block content %}
+  <div class="tag">&gt; P05 · MÉDIO · DISTINCT</div>
+  <h1>Sítios naturais em Portugal e Espanha</h1>
+  <p class="lead">Sítios em Portugal ou Espanha que cumprem pelo menos um critério natural.</p>
+
+  {% if rows %}
+    <h2>Resultados · {{ rows|length }}</h2>
+    <div class="overflow-auto">
+      <table>
+        <thead>
+          <tr>
+            <th>Sítio</th>
+            <th>País</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+            <tr>
+              <td><a href="{{ url_for('sites.detail_site', uniq_num=row.UniqNum) }}">{{ row.Name }}</a></td>
+              <td><a href="{{ url_for('sites.detail_country', country_id=row.CountryID) }}">{{ row.CountryName }}</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="muted">Sem resultados.</p>
+  {% endif %}
+{% endblock %}

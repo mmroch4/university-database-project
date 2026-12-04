@@ -43,15 +43,20 @@
     </section>
 
     <section class="panel" id="consultas">
-      <div class="ph">Consultas <span>interrogações SQL</span></div>
+      <div class="ph">Consultas <span>10 interrogações SQL</span></div>
       <div class="lvl">BÁSICO</div>
       <a class="q" href="{{ url_for('sites.sitios_grandes') }}"><code>P01</code><span>Sítios grandes, 1980 a 1985</span><em>BETWEEN</em></a>
       <a class="q" href="{{ url_for('sites.nome_cathedral') }}"><code>P02</code><span>Sítios com “Cathedral” no nome</span><em>LIKE</em></a>
       <a class="q" href="{{ url_for('sites.perigo_2015') }}"><code>P03</code><span>Em perigo desde 2015</span><em>JOIN</em></a>
       <div class="lvl">MÉDIO</div>
       <a class="q" href="{{ url_for('sites.top_paises') }}"><code>P04</code><span>Top 10 países com mais sítios</span><em>GROUP BY</em></a>
-      <a class="q" href="{{ url_for('sites.por_decada') }}"><code>P05</code><span>Sítios inscritos por década</span><em>COUNT</em></a>
-      <a class="q" href="{{ url_for('sites.varios_perigos') }}"><code>P06</code><span>Sítios com vários períodos de perigo</span><em>HAVING</em></a>
+      <a class="q" href="{{ url_for('sites.naturais_iberia') }}"><code>P05</code><span>Sítios naturais em Portugal e Espanha</span><em>DISTINCT</em></a>
+      <a class="q" href="{{ url_for('sites.por_decada') }}"><code>P06</code><span>Sítios por década</span><em>AVG</em></a>
+      <div class="lvl">AVANÇADO</div>
+      <a class="q" href="{{ url_for('sites.regioes_recentes') }}"><code>P07</code><span>Regiões com mais inscrições desde 2000</span><em>HAVING</em></a>
+      <a class="q" href="{{ url_for('sites.paises_sem_naturais') }}"><code>P08</code><span>Países sem sítios naturais</span><em>NOT IN</em></a>
+      <a class="q" href="{{ url_for('sites.paises_so_naturais') }}"><code>P09</code><span>Países só com sítios naturais</span><em>DUPLA NEGAÇÃO</em></a>
+      <a class="q" href="{{ url_for('sites.criterio_mais_frequente') }}"><code>P10</code><span>Critério mais frequente por região</span><em>WITH</em></a>
     </section>
   </div>
 {% endblock %}

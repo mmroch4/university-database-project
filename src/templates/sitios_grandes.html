@@ -1,30 +1,31 @@
 {% extends "base.html" %}
-
-{% block title %}Sítios Grandes (1980–1985){% endblock %}
-
+{% block title %}P01 Sítios grandes, 1980 a 1985 · Património Mundial{% endblock %}
 {% block content %}
-  <h1>Sítios inscritos entre 1980 e 1985 (&gt; 1 000 000 ha)</h1>
+  <div class="tag">&gt; P01 · BÁSICO · BETWEEN</div>
+  <h1>Sítios grandes, 1980 a 1985</h1>
+  <p class="lead">Sítios inscritos entre 1980 e 1985 com área superior a 1 000 000 hectares, do maior para o menor.</p>
 
   {% if rows %}
+    <h2>Resultados · {{ rows|length }}</h2>
     <div class="overflow-auto">
       <table>
         <thead>
           <tr>
-            <th>Nome</th>
+            <th>Sítio</th>
             <th class="num">Área (ha)</th>
           </tr>
         </thead>
         <tbody>
           {% for row in rows %}
             <tr>
-              <td>{{ row["Name"] }}</td>
-              <td class="num">{{ ("{:,.0f}" if row["Area"] >= 100 else "{:,.2f}").format(row["Area"])|replace(",", " ") }}</td>
+              <td><a href="{{ url_for('sites.detail_site', uniq_num=row.UniqNum) }}">{{ row.Name }}</a></td>
+              <td class="num">{{ ("{:,.0f}" if row.Area >= 100 else "{:,.2f}").format(row.Area)|replace(",", " ") }}</td>
             </tr>
           {% endfor %}
         </tbody>
       </table>
     </div>
   {% else %}
-    <p>Nenhum sítio encontrado para este critério.</p>
+    <p class="muted">Nenhum sítio encontrado.</p>
   {% endif %}
 {% endblock %}

@@ -1,48 +1,3 @@
-from flask import Blueprint, redirect, render_template, request, url_for
-
-from ..database import db, queries
-
-routes = Blueprint("sites", __name__)
-
-# @routes.route("/", methods=["GET", "POST"])
-# def index():
-#     conn = db.get_db()
-#     erro = None
-#     if request.method == "POST":
-#         try:
-#             conn.execute(
-#                 "INSERT INTO users (username) VALUES (?)",
-#                 (request.form["username"].strip(),),
-#             )
-#             conn.commit()
-#             return redirect(url_for("users.index"))  # ← era url_for("index")
-#         except conn.IntegrityError:
-#             erro = "Esse username já existe."
-#     users = conn.execute("SELECT id, username FROM users ORDER BY username").fetchall()
-#     return render_template("index.html", users=users, erro=erro)
-
-
-#@routes.get("/sites")
-#def list_sites():
-#    rows = db.get_db().execute("""SELECT * FROM sites""").fetchall()
-#    return [dict(r) for r in rows]
-
-@routes.get("/sitios-grandes")
-def sitios_grandes():
-    rows = queries.sitios_grandes_1980_1985()
-    return render_template("sitios_grandes.html", rows=rows)
-
-
-@routes.get("/nome-cathedral")
-def nome_cathedral():
-    rows = queries.nome_com_cathedral()
-    return render_template("nome_cathedral.html", rows=rows)
-
-
-@routes.get("/perigo-2015")
-def perigo_2015():
-    rows = queries.perigo_desde_2015()
-    return render_template("perigo_2015.html", rows=rows)
 from flask import Blueprint, abort, render_template, request
 
 from ..database import queries
@@ -160,17 +115,41 @@ def perigo_2015():
 
 @routes.get("/consultas/top-paises")
 def top_paises():
-    rows = queries.top_paises_mais_sitios()
-    return render_template("query_top_paises.html", rows=rows)
+    rows = queries.top_paises()
+    return render_template("p04_top_paises.html", rows=rows)
+
+
+@routes.get("/consultas/naturais-iberia")
+def naturais_iberia():
+    rows = queries.sitios_naturais_iberia()
+    return render_template("p05_naturais_iberia.html", rows=rows)
 
 
 @routes.get("/consultas/por-decada")
 def por_decada():
     rows = queries.sitios_por_decada()
-    return render_template("query_decadas.html", rows=rows)
+    return render_template("p06_por_decada.html", rows=rows)
 
 
-@routes.get("/consultas/varios-perigos")
-def varios_perigos():
-    rows = queries.sitios_varios_periodos_perigo()
-    return render_template("query_varios_perigos.html", rows=rows)
+@routes.get("/consultas/regioes-recentes")
+def regioes_recentes():
+    rows = queries.regioes_recentes()
+    return render_template("p07_regioes_recentes.html", rows=rows)
+
+
+@routes.get("/consultas/paises-sem-naturais")
+def paises_sem_naturais():
+    rows = queries.paises_sem_tipo("N")
+    return render_template("p08_paises_sem_naturais.html", rows=rows)
+
+
+@routes.get("/consultas/paises-so-naturais")
+def paises_so_naturais():
+    rows = queries.paises_so_com_tipo("N")
+    return render_template("p09_paises_so_naturais.html", rows=rows)
+
+
+@routes.get("/consultas/criterio-mais-frequente")
+def criterio_mais_frequente():
+    rows = queries.criterio_mais_frequente()
+    return render_template("p10_criterio_frequente.html", rows=rows)

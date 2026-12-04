@@ -1,30 +1,31 @@
 {% extends "base.html" %}
-
-{% block title %}Em Perigo desde 2015{% endblock %}
-
+{% block title %}P03 Em perigo desde 2015 · Património Mundial{% endblock %}
 {% block content %}
-  <h1>Sítios ainda em perigo (início em 2015 ou depois)</h1>
+  <div class="tag">&gt; P03 · BÁSICO · JOIN</div>
+  <h1>Em perigo desde 2015</h1>
+  <p class="lead">Sítios que entraram na lista de perigo em 2015 ou depois e que ainda lá estão.</p>
 
   {% if rows %}
+    <h2>Resultados · {{ rows|length }}</h2>
     <div class="overflow-auto">
       <table>
         <thead>
           <tr>
-            <th>Nome do Sítio</th>
+            <th>Sítio</th>
             <th class="num">Início do perigo</th>
           </tr>
         </thead>
         <tbody>
           {% for row in rows %}
             <tr>
-              <td>{{ row["Name"] }}</td>
-              <td class="num">{{ row["Start"] }}</td>
+              <td><a href="{{ url_for('sites.detail_site', uniq_num=row.UniqNum) }}">{{ row.Name }}</a></td>
+              <td class="num">{{ row.Start }}</td>
             </tr>
           {% endfor %}
         </tbody>
       </table>
     </div>
   {% else %}
-    <p>Nenhum sítio em perigo encontrado a partir de 2015.</p>
+    <p class="muted">Nenhum sítio encontrado.</p>
   {% endif %}
 {% endblock %}
