@@ -18,6 +18,10 @@ flask --app src.app seed-db
 flask --app src.app run --debug
 ```
 
+> Para gerar o arquivo `src/database/seed.sql`, insira na raíz do repositório um ficheiro `.xlsx` contendo o dataset válido.
+> 
+> Em seguida, execute o seguinte comando: `python3 scripts/convert-dataset-to-seed-file.py`
+
 Os comandos devem ser executados na raiz do projeto (fora da pasta `src/`).
 
 A aplicação fica disponível em http://127.0.0.1:5000.
@@ -26,6 +30,7 @@ A aplicação fica disponível em http://127.0.0.1:5000.
 
 - o openpyxl serve para o script de conversão de .xlsx em seed.sql
 - pypika para o script de conversão do .xlsx em seed.sql
+- o pandas é utilizado para gestão de dados
 
 ## Ferramentas
 
