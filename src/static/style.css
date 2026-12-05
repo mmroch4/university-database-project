@@ -121,6 +121,9 @@ a:hover {
     max-width: 200px;
     margin-top: 24px;
     font-size: 14px;
+    /* Acompanha o scroll: o índice fica sempre visível ao descer a página */
+    position: sticky;
+    top: 24px;
 }
 .toc h2 {
     margin: 0 0 6px;
@@ -269,4 +272,17 @@ ul.plain {
     color: var(--muted);
     font-size: 13px;
     border-bottom: 1px solid var(--rule-soft);
+}
+
+/* Salto suave ao clicar nos links do índice "Nesta página" */
+html {
+    scroll-behavior: smooth;
+}
+
+/* Ecrãs estreitos: o índice passa para cima do conteúdo e deixa de seguir o scroll */
+@media (max-width: 800px) {
+    .toc {
+        position: static;
+        max-width: none;
+    }
 }

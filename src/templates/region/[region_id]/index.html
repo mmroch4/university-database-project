@@ -1,7 +1,4 @@
 {% extends "base.html" %} {% block title %}{{ region.Name }} — Património Mundial{% endblock %}
-{% block toc %}
-<li><a href="#paises">Países na região</a></li>
-{% endblock %}
 {% block content %}
 <p class="crumbs"><a href="{{ url_for('region.get_regions') }}">Regiões</a> › {{ region.Name }}</p>
 <h1>{{ region.Name }}</h1>
