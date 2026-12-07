@@ -389,8 +389,8 @@ def find_sites_by_name(term: str):
             """
         SELECT UniqNum, Name, DateIn, Area
         FROM SITE
-        WHERE Name LIKE ?
-        ORDER BY Name
+        WHERE SanitizedName LIKE ?
+        ORDER BY SanitizedName
     """,
             (f"%{term}%",),
         )
