@@ -49,7 +49,7 @@ a:hover {
 .site-header {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
+    align-items: end;
     justify-content: space-between;
     gap: 12px;
     padding-bottom: 10px;
@@ -60,6 +60,10 @@ a:hover {
     font-family: var(--serif);
     font-size: 24px;
     color: var(--ink);
+    display: flex;
+    flex-direction: row;
+    align-items: end;
+    flex-wrap: wrap;
 }
 .site-title:hover {
     text-decoration: none;
@@ -75,6 +79,13 @@ a:hover {
 .site-nav a.on {
     color: var(--ink);
     font-weight: 600;
+}
+
+.logo {
+    width: 125px;
+    height: auto;
+    margin-right: 8px;
+    margin-block: auto;
 }
 
 .nav-search {

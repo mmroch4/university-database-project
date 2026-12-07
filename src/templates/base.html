@@ -10,7 +10,7 @@
   {% set ep = request.endpoint or '' %}
   <div class="wrap">
     <header class="site-header">
-      <a class="site-title" href="{{ url_for('index') }}">Património Mundial da UNESCO</a>
+      <a class="site-title" href="{{ url_for('index') }}"><img class="logo" src="{{ url_for('static', filename='logo.webp') }}" alt="Património Mundial da UNESCO">Património Mundial da UNESCO</a>
       <nav class="site-nav" aria-label="Navegação principal">
         <a href="{{ url_for('sites.get_sites') }}" {% if ep in ('sites.get_sites', 'sites.get_site_detail') %}class="on" aria-current="page"{% endif %}>Sítios</a>
         <a href="{{ url_for('country.get_countries') }}" {% if ep in ('country.get_countries', 'country.get_country_detail') %}class="on" aria-current="page"{% endif %}>Países</a>
