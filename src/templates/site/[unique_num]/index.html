@@ -71,21 +71,12 @@ types|length > 1 else (types[0] if types else '') %}
                 danger_period.End or "atualidade" }}{% if not loop.last %}<br />{% endif %} {% else
                 %} Não {% endfor %}
             </td>
+        </tr><tr>
+            <th scope="row">Dossier</th>
+            <td>
+                {{ dossier.IdNo }}{% if dossier.RevBis %}{{ dossier.RevBis }}{% endif %}
+            </td>
         </tr>
-        {% if dossier %}
-        <tr class="section">
-            <th colspan="2" scope="colgroup">Dossier</th>
-        </tr>
-        <tr>
-            <th scope="row">IdNo</th>
-            <td>{{ dossier.IdNo }}</td>
-        </tr>
-        {% if dossier.RevBis %}
-        <tr>
-            <th scope="row">RevBis</th>
-            <td>{{ dossier.RevBis }}</td>
-        </tr>
-        {% endif %} {% endif %}
     </tbody>
 </table>
 
