@@ -2,6 +2,7 @@ from itertools import batched
 from typing import TypedDict
 
 import pandas
+from bs4 import BeautifulSoup
 from pypika import Query, Table
 
 DATASET_PATH = "dataset.xlsx"
@@ -91,6 +92,14 @@ CRITERIONS = {
     ),
 }
 
+def html_to_text(html: str) -> str:
+    soup = BeautifulSoup(html, "html.parser")
+
+    for tag in soup(["script", "style", "noscript", "template"]):
+        tag.decompose()
+
+    return soup.get_text(separator=" ", strip=True)
+
 
 class Site:
     def __init__(
@@ -107,6 +116,7 @@ class Site:
     ):
         self.unique_number = unique_number
         self.name = name.strip()
+        self.sanitized_name = html_to_text(self.name)
         self.description = description.strip()
         self.latitude = latitude
         self.longitude = longitude
@@ -118,6 +128,7 @@ class Site:
         return {
             "UniqNum": self.unique_number,
             "Name": self.name,
+            "SanitizedName": self.sanitized_name,
             "Desc": self.description,
             "Lat": self.latitude,
             "Long": self.longitude,
@@ -558,7 +569,7 @@ def generate_seed(data: pandas.DataFrame):
     sql += generate_table_seed(
         "SITE",
         models["SITE"],
-        ("UniqNum", "Name", "Desc", "Just", "Lat", "Long", "Area", "DateIn"),
+        ("UniqNum", "Name", "SanitizedName", "Desc", "Just", "Lat", "Long", "Area", "DateIn"),
     )
     sql += generate_table_seed(
         "REGION",

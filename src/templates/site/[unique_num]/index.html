@@ -1,4 +1,4 @@
-{% extends "base.html" %} {% block title %}{{ site.Name }} — Património Mundial{% endblock %} {% block toc %}
+{% extends "base.html" %} {% block title %}{{ site.SanitizedName }} — Património Mundial{% endblock %} {% block toc %}
 <li><a href="#descricao">Descrição</a></li>
 {% if site.Just %}<li><a href="#justificacao">Justificação</a></li>{% endif %}
 <li><a href="#paises">Países e regiões</a></li>
@@ -9,11 +9,11 @@
 block content %} {% set types = criterions|map(attribute='Type')|unique|list %} {% set kind = 'M' if
 types|length > 1 else (types[0] if types else '') %}
 <p class="crumbs"><a href="{{ url_for('sites.get_sites') }}">Sítios</a> › N.º {{ site.UniqNum }}</p>
-<h1 style="margin-bottom: 18px;">{{ site.Name | safe }}</h1>
+<h1 style="margin-bottom: 18px;">{{ site.Name|safe }}</h1>
 
 <table class="infobox{% if kind %} type-{{ kind }}{% endif %}">
     <caption>
-        {{ site.Name | safe }}
+        {{ site.Name|safe }}
     </caption>
     <tbody>
         {% if kind %}

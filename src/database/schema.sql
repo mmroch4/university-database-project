@@ -15,6 +15,7 @@ DROP TABLE IF EXISTS SITE;
 CREATE TABLE SITE (
     UniqNum INTEGER PRIMARY KEY,
     Name    TEXT    NOT NULL,
+    SanitizedName TEXT  NOT NULL,
     Desc    TEXT    NOT NULL,
     Just    TEXT,
     Lat     REAL    CHECK ( -180 < Lat AND

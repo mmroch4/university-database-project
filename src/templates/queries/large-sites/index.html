@@ -22,7 +22,7 @@ endblock %} {% block content %}
             <tr>
                 <td>
                     <a href="{{ url_for('sites.get_site_detail', unique_num=site.UniqNum) }}"
-                        >{{ site.Name }}</a
+                        >{{ site.Name|safe }}</a
                     >
                 </td>
                 <td class="num">
