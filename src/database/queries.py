@@ -30,7 +30,7 @@ def large_sites(date_in_from: int, date_in_to: int, area: int):
 SITES_WITH_NAME_CONTAINING_SQL = """
     SELECT UniqNum, Name, DateIn
     FROM SITE
-    WHERE Name LIKE ?
+    WHERE SanitizedName LIKE ?
     ORDER BY DateIn DESC, Name
 """
 def find_sites_with_names_containing(word: str):
