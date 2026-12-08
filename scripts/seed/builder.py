@@ -214,7 +214,7 @@ def generate_models(df: pandas.DataFrame):
 
             models["LOCATED_IN"].append(located_in)
 
-    resolve_matches(country_direct_region_match, country_to_resove_region_match)
+    resolve_matches(country_direct_region_match, country_to_resove_region_match, allow_batch_assignments=True)
     resolve_matches(country_direct_ISO_match, country_to_resove_ISO_match)
     resolve_matches(country_direct_UDNP_match, country_to_resove_UDNP_match)
 

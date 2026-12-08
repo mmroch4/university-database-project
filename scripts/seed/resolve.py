@@ -1,4 +1,4 @@
-def resolve_matches(direct_matches, to_resolve):
+def resolve_matches(direct_matches, to_resolve, allow_batch_assignments=False):
     count = len(to_resolve)
     resolved = [False for _ in range(len(to_resolve))]
 
@@ -12,6 +12,18 @@ def resolve_matches(direct_matches, to_resolve):
                 continue
 
             a, b = to_resolve[i]
+
+            if allow_batch_assignments and len(b) == 1:
+                # all elements in a correspond to the single element in b
+                for u in a:
+                    for j in b:
+                        direct_matches[u] = j
+
+                progress = True
+                count -= 1
+                resolved[i] = True
+                i += 1
+                continue
 
             can_delete = False
 
