@@ -37,28 +37,28 @@ def get_site_detail(unique_num):
 @routes.get("/queries/large-sites")
 def get_large_sites():
     sites = queries.large_sites()
-    return render_template("queries/large-sites/index.html", sites=sites)
+    return render_template("queries/large-sites/index.html", sites=sites, sql=queries.LARGE_SITES_SQL)
 
 
 @routes.get("/queries/cathedral-sites")
 def get_cathedral_sites():
     sites = queries.find_sites_with_names_containing(word="Cathedral")
-    return render_template("queries/cathedral-sites/index.html", sites=sites)
+    return render_template("queries/cathedral-sites/index.html", sites=sites, sql=queries.SITES_WITH_NAME_CONTAINING_SQL)
 
 
 @routes.get("/queries/in-danger-since-2015")
 def get_sites_in_danger_since_2015():
     sites = queries.sites_in_danger_since()
-    return render_template("queries/in-danger-since-2015/index.html", sites=sites)
+    return render_template("queries/in-danger-since-2015/index.html", sites=sites, sql=queries.IN_DANGER_SINCE_SQL)
 
 
 @routes.get("/queries/iberian-natural-sites")
 def get_iberian_natural_sites():
     sites = queries.sites_in_countries_with_criterion_type()
-    return render_template("queries/iberian-natural-sites/index.html", sites=sites)
+    return render_template("queries/iberian-natural-sites/index.html", sites=sites, sql=queries.sites_in_countries_with_criterion_type_sql())
 
 
 @routes.get("/queries/sites-by-decade")
 def get_sites_by_decade():
     decades = queries.sites_by_decade()
-    return render_template("queries/sites-by-decade/index.html", decades=decades)
+    return render_template("queries/sites-by-decade/index.html", decades=decades, sql=queries.SITES_BY_DECADE_SQL)

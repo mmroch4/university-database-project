@@ -7,6 +7,8 @@ Mundial{% endblock %} {% block content %}
     e a maior área.
 </p>
 
+{% include "queries/_sql.html" %}
+
 {% if regions %}
 <h2>Resultados · {{ regions|length }}</h2>
 <div class="overflow-auto">

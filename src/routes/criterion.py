@@ -30,4 +30,5 @@ def get_most_frequent_criterion():
     return render_template(
         "queries/most-frequent-criterion/index.html",
         region_criteria=region_criteria,
+        sql=queries.MOST_FREQUENT_CRITERION_BY_REGION_SQL
     )

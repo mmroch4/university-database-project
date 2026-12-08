@@ -82,8 +82,8 @@ a:hover {
 }
 
 .logo {
-    width: 125px;
-    height: auto;
+    height: 36px;
+    width: auto;
     margin-right: 8px;
     margin-block: auto;
 }
@@ -296,4 +296,30 @@ html {
         position: static;
         max-width: none;
     }
+}
+
+/* Bloco com o SQL de cada consulta (templates/queries/_sql.html) */
+.sql-block {
+    margin: 16px 0 24px;
+    border: 1px solid var(--rule-soft);
+    background: #f8f9fa;
+}
+.sql-block summary {
+    cursor: pointer;
+    padding: 8px 12px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+}
+.sql-block[open] summary {
+    border-bottom: 1px solid var(--rule-faint);
+}
+.sql-block pre {
+    margin: 0;
+    padding: 12px 16px;
+    overflow-x: auto;
+    font-family: Menlo, Consolas, "DejaVu Sans Mono", monospace;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--ink);
 }

@@ -27,5 +27,5 @@ def get_region_detail(region_id):
 @routes.get("/queries/recent-regions")
 def get_recent_regions():
     regions = queries.regions_with_sites_since()
-    return render_template("queries/recent-regions/index.html", regions=regions)
+    return render_template("queries/recent-regions/index.html", regions=regions, sql=queries.REGIONS_WITH_SITES_SINCE_SQL)
 

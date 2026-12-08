@@ -4,6 +4,8 @@ Mundial{% endblock %} {% block content %}
 <p class="subtitle">Consulta P05</p>
 <p class="lead">Sítios em Portugal ou Espanha que cumprem pelo menos um critério natural.</p>
 
+{% include "queries/_sql.html" %}
+
 {% if sites %}
 <h2>Resultados · {{ sites|length }}</h2>
 <div class="overflow-auto">

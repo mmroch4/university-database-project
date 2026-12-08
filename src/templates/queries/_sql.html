@@ -1,0 +1,7 @@
+{# Bloco reutilizável: mostra o SQL da consulta. Recebe a variável `sql` da rota. #}
+{% if sql %}
+<details class="sql-block" open>
+    <summary>SQL usado nesta consulta</summary>
+    <pre><code>{{ sql.strip("\n") }}</code></pre>
+</details>
+{% endif %}

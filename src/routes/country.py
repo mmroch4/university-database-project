@@ -30,6 +30,7 @@ def get_countries_without_natural_sites():
     return render_template(
         "queries/countries-without-natural-sites/index.html",
         countries=countries,
+        sql=queries.COUNTRIES_WITHOUT_CRITERION_TYPE_SQL
     )
 
 
@@ -39,10 +40,15 @@ def get_countries_with_only_natural_sites():
     return render_template(
         "queries/countries-with-only-natural-sites/index.html",
         countries=countries,
+        sql=queries.COUNTRIES_WITH_ONLY_CRITERION_SQL
     )
 
 
 @routes.get("/queries/top-countries")
 def get_top_countries():
     countries = queries.top_countries_by_site_count()
-    return render_template("queries/top-countries/index.html", countries=countries)
+    return render_template(
+        "queries/top-countries/index.html",
+        countries=countries,
+        sql=queries.TOP_COUNTRY_BY_SITE_SQL
+    )

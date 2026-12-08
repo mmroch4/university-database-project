@@ -4,6 +4,8 @@
 <p class="subtitle">Consulta P06</p>
 <p class="lead">Quantos sítios foram inscritos em cada década e a sua área média.</p>
 
+{% include "queries/_sql.html" %}
+
 {% if decades %}
 <h2>Resultados · {{ decades|length }}</h2>
 <div class="overflow-auto">

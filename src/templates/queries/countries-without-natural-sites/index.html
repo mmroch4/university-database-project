@@ -4,6 +4,8 @@ endblock %} {% block content %}
 <p class="subtitle">Consulta P08</p>
 <p class="lead">Países que não têm nenhum sítio a cumprir um critério natural.</p>
 
+{% include "queries/_sql.html" %}
+
 {% if countries %}
 <h2>Resultados · {{ countries|length }}</h2>
 <div class="overflow-auto">

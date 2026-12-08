@@ -6,6 +6,8 @@ Mundial{% endblock %} {% block content %}
     Sítios cujo nome contém a palavra “Cathedral”, dos mais recentes para os mais antigos.
 </p>
 
+{% include "queries/_sql.html" %}
+
 {% if sites %}
 <h2>Resultados · {{ sites|length }}</h2>
 <div class="overflow-auto">

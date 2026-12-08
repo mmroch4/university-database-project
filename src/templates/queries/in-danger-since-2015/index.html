@@ -6,6 +6,8 @@ endblock %} {% block content %}
     Sítios que entraram na lista de perigo em 2015 ou depois e que ainda lá estão.
 </p>
 
+{% include "queries/_sql.html" %}
+
 {% if sites %}
 <h2>Resultados · {{ sites|length }}</h2>
 <div class="overflow-auto">

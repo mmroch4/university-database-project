@@ -4,6 +4,8 @@ Mundial{% endblock %} {% block content %}
 <p class="subtitle">Consulta P04</p>
 <p class="lead">Os países com mais sítios classificados.</p>
 
+{% include "queries/_sql.html" %}
+
 {% if countries %}
 <h2>Resultados · {{ countries|length }}</h2>
 <div class="overflow-auto">

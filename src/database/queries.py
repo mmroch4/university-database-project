@@ -10,18 +10,16 @@ from . import db
 
 # P1. Quais os nomes e as areas dos sitios inscritos entre `date_in_from` e `date_in_to`
 # e com area superior ou igual a `area` hectares? Ordenar por area decrescente.
+LARGE_SITES_SQL = """
+    SELECT UniqNum, Name, Area
+    FROM SITE
+    WHERE DateIn BETWEEN ? AND ? AND Area >= ?
+    ORDER BY Area DESC
+"""
 def large_sites(date_in_from: int = 1980, date_in_to: int = 1985, area=1_000_000):
     return (
         db.get_db()
-        .execute(
-            """
-        SELECT UniqNum, Name, Area
-        FROM SITE
-        WHERE DateIn BETWEEN ? AND ? AND Area >= ?
-        ORDER BY Area DESC
-    """,
-            (date_in_from, date_in_to, area,),
-        )
+        .execute(LARGE_SITES_SQL, (date_in_from, date_in_to, area))
         .fetchall()
     )
 
@@ -29,19 +27,17 @@ def large_sites(date_in_from: int = 1980, date_in_to: int = 1985, area=1_000_000
 # P2. Quais os nomes e os anos de inscricao dos sitios cujo nome contem
 # a palavra `word`? Ordenar por ano de inscricao decrescente e,
 # para anos iguais, pelo nome.
+SITES_WITH_NAME_CONTAINING_SQL = """
+    SELECT UniqNum, Name, DateIn
+    FROM SITE
+    WHERE Name LIKE ?
+    ORDER BY DateIn DESC, Name
+"""
 def find_sites_with_names_containing(word="Cathedral"):
     scapped_word = f"%{word}%"
     return (
         db.get_db()
-        .execute(
-            """
-        SELECT UniqNum, Name, DateIn
-        FROM SITE
-        WHERE Name LIKE ?
-        ORDER BY DateIn DESC, Name
-    """,
-            (scapped_word,),
-        )
+        .execute(SITES_WITH_NAME_CONTAINING_SQL, (scapped_word,))
         .fetchall()
     )
 
@@ -49,19 +45,17 @@ def find_sites_with_names_containing(word="Cathedral"):
 # P3. Para os sitios que ainda estao em perigo e que entraram nessa
 # situacao em `year` ou depois, obtenha o nome do sitio e o ano de inicio
 # do periodo de perigo. Ordenar pelo ano de inicio e depois pelo nome.
+IN_DANGER_SINCE_SQL = """
+    SELECT SITE.UniqNum, SITE.Name, DANGER.Start
+    FROM SITE
+    JOIN DANGER ON SITE.UniqNum = DANGER.Site
+    WHERE DANGER.End IS NULL AND DANGER.Start >= ?
+    ORDER BY DANGER.Start, SITE.Name
+"""
 def sites_in_danger_since(year: int = 2015):
     return (
         db.get_db()
-        .execute(
-            """
-        SELECT SITE.UniqNum, SITE.Name, DANGER.Start
-        FROM SITE
-        JOIN DANGER ON SITE.UniqNum = DANGER.Site
-        WHERE DANGER.End IS NULL AND DANGER.Start >= ?
-        ORDER BY DANGER.Start, SITE.Name
-    """,
-            (year,),
-        )
+        .execute(IN_DANGER_SINCE_SQL, (year,))
         .fetchall()
     )
 
@@ -71,20 +65,18 @@ def sites_in_danger_since(year: int = 2015):
 # So aparecem os primeiros `limit` paises (por defeito, 10).
 # Como funciona: junta cada pais aos seus sitios (LOCATED_IN), agrupa por pais
 # e conta as linhas de cada grupo com COUNT(*).
+TOP_COUNTRY_BY_SITE_SQL = """
+    SELECT COUNTRY.ID, COUNTRY.Name, COUNT(*) AS num
+    FROM COUNTRY
+    JOIN LOCATED_IN ON COUNTRY.ID = LOCATED_IN.Country
+    GROUP BY COUNTRY.ID
+    ORDER BY num DESC, COUNTRY.Name
+    LIMIT ?
+"""
 def top_countries_by_site_count(limit: int = 10):
     return (
         db.get_db()
-        .execute(
-            """
-        SELECT COUNTRY.ID, COUNTRY.Name, COUNT(*) AS num
-        FROM COUNTRY
-        JOIN LOCATED_IN ON COUNTRY.ID = LOCATED_IN.Country
-        GROUP BY COUNTRY.ID
-        ORDER BY num DESC, COUNTRY.Name
-        LIMIT ?
-    """,
-            (limit,),
-        )
+        .execute(TOP_COUNTRY_BY_SITE_SQL, (limit,))
         .fetchall()
     )
 
@@ -95,27 +87,28 @@ def top_countries_by_site_count(limit: int = 10):
 # Como funciona: passa por duas tabelas de ligacao (LOCATED_IN para chegar
 # ao pais, APPLIES_TO para chegar ao criterio). O DISTINCT evita que um sitio
 # com dois criterios do mesmo tipo apareca duas vezes.
+SITES_IN_COUNTRIES_WITH_CRITERION_SQL = """
+    SELECT DISTINCT SITE.UniqNum, SITE.Name,
+        COUNTRY.ID AS CountryID, COUNTRY.Name AS CountryName
+    FROM SITE
+    JOIN LOCATED_IN ON SITE.UniqNum = LOCATED_IN.Site
+    JOIN COUNTRY ON LOCATED_IN.Country = COUNTRY.ID
+    JOIN APPLIES_TO ON SITE.UniqNum = APPLIES_TO.Site
+    JOIN CRITERION ON APPLIES_TO.Crit = CRITERION.Num
+    WHERE COUNTRY.Name IN ({placeholders}) AND CRITERION.Type = ?
+    ORDER BY COUNTRY.Name, SITE.Name
+"""
+def sites_in_countries_with_criterion_type_sql(country_names: tuple = ("Portugal", "Spain")):
+    placeholders = ", ".join("?" for _ in country_names)
+    return SITES_IN_COUNTRIES_WITH_CRITERION_SQL.format(placeholders=placeholders)
 def sites_in_countries_with_criterion_type(
     country_names: tuple = ("Portugal", "Spain"),
     criterion_type: str = "N",
 ):
-    placeholders = ", ".join("?" for _ in country_names)
+    sql = sites_in_countries_with_criterion_type_sql(country_names)
     return (
         db.get_db()
-        .execute(
-            f"""
-        SELECT DISTINCT SITE.UniqNum, SITE.Name,
-               COUNTRY.ID AS CountryID, COUNTRY.Name AS CountryName
-        FROM SITE
-        JOIN LOCATED_IN ON SITE.UniqNum = LOCATED_IN.Site
-        JOIN COUNTRY ON LOCATED_IN.Country = COUNTRY.ID
-        JOIN APPLIES_TO ON SITE.UniqNum = APPLIES_TO.Site
-        JOIN CRITERION ON APPLIES_TO.Crit = CRITERION.Num
-        WHERE COUNTRY.Name IN ({placeholders}) AND CRITERION.Type = ?
-        ORDER BY COUNTRY.Name, SITE.Name
-    """,
-            (*country_names, criterion_type,),
-        )
+        .execute(sql, (*country_names, criterion_type))
         .fetchall()
     )
 
@@ -125,18 +118,18 @@ def sites_in_countries_with_criterion_type(
 # (avg_area), por ordem cronologica.
 # Como funciona: (DateIn / 10) * 10 transforma o ano na decada
 # (ex.: 1987 -> 1980); depois agrupa por decada e calcula COUNT e AVG.
+SITES_BY_DECADE_SQL = """
+    SELECT (DateIn / 10) * 10 AS decade,
+            COUNT(*) AS num,
+            ROUND(AVG(Area)) AS avg_area
+    FROM SITE
+    GROUP BY decade
+    ORDER BY decade
+"""
 def sites_by_decade():
     return (
         db.get_db()
-        # / 10 * 10??
-        .execute("""
-        SELECT (DateIn / 10) * 10 AS decade,
-               COUNT(*) AS num,
-               ROUND(AVG(Area)) AS avg_area
-        FROM SITE
-        GROUP BY decade
-        ORDER BY decade
-    """)
+        .execute(SITES_BY_DECADE_SQL)
         .fetchall()
     )
 
@@ -147,26 +140,24 @@ def sites_by_decade():
 # Como funciona: o WHERE filtra os sitios ANTES de agrupar; o HAVING filtra
 # as regioes DEPOIS de contar. Usa COUNT(DISTINCT) porque um sitio que fica
 # em varios paises aparece uma vez por pais e seria contado repetido.
+REGIONS_WITH_SITES_SINCE_SQL = """
+    SELECT REGION.ID, REGION.Name,
+            COUNT(DISTINCT SITE.UniqNum) AS num,
+            COUNT(DISTINCT COUNTRY.ID) AS countries,
+            MAX(SITE.Area) AS max
+    FROM REGION
+    JOIN COUNTRY ON REGION.ID = COUNTRY.Reg
+    JOIN LOCATED_IN ON COUNTRY.ID = LOCATED_IN.Country
+    JOIN SITE ON LOCATED_IN.Site = SITE.UniqNum
+    WHERE SITE.DateIn >= ?
+    GROUP BY REGION.ID
+    HAVING COUNT(DISTINCT SITE.UniqNum) >= ?
+    ORDER BY REGION.Name
+"""
 def regions_with_sites_since(year: int = 2000, minimum_sites: int = 50):
     return (
         db.get_db()
-        .execute(
-            """
-        SELECT REGION.ID, REGION.Name,
-               COUNT(DISTINCT SITE.UniqNum) AS num,
-               COUNT(DISTINCT COUNTRY.ID) AS countries,
-               MAX(SITE.Area) AS max
-        FROM REGION
-        JOIN COUNTRY ON REGION.ID = COUNTRY.Reg
-        JOIN LOCATED_IN ON COUNTRY.ID = LOCATED_IN.Country
-        JOIN SITE ON LOCATED_IN.Site = SITE.UniqNum
-        WHERE SITE.DateIn >= ?
-        GROUP BY REGION.ID
-        HAVING COUNT(DISTINCT SITE.UniqNum) >= ?
-        ORDER BY REGION.Name
-    """,
-            (year, minimum_sites),
-        )
+        .execute(REGIONS_WITH_SITES_SINCE_SQL, (year, minimum_sites,))
         .fetchall()
     )
 
@@ -178,26 +169,24 @@ def regions_with_sites_since(year: int = 2000, minimum_sites: int = 50):
 # criterio; o NOT IN fica com todos os outros.
 # Cuidado: um simples WHERE Type <> 'N' estaria errado, porque filtraria
 # criterios e nao paises.
+COUNTRIES_WITHOUT_CRITERION_TYPE_SQL = """
+    SELECT COUNTRY.ID, COUNTRY.Name,
+            REGION.ID AS RegionID, REGION.Name AS RegionName
+    FROM COUNTRY
+    JOIN REGION ON COUNTRY.Reg = REGION.ID
+    WHERE COUNTRY.ID NOT IN (
+        SELECT LOCATED_IN.Country
+        FROM LOCATED_IN
+        JOIN APPLIES_TO ON LOCATED_IN.Site = APPLIES_TO.Site
+        JOIN CRITERION ON APPLIES_TO.Crit = CRITERION.Num
+        WHERE CRITERION.Type = ?
+    )
+    ORDER BY REGION.Name, COUNTRY.Name
+"""
 def countries_without_criterion_type(criterion_type: str = "N"):
     return (
         db.get_db()
-        .execute(
-            """
-        SELECT COUNTRY.ID, COUNTRY.Name,
-               REGION.ID AS RegionID, REGION.Name AS RegionName
-        FROM COUNTRY
-        JOIN REGION ON COUNTRY.Reg = REGION.ID
-        WHERE COUNTRY.ID NOT IN (
-            SELECT LOCATED_IN.Country
-            FROM LOCATED_IN
-            JOIN APPLIES_TO ON LOCATED_IN.Site = APPLIES_TO.Site
-            JOIN CRITERION ON APPLIES_TO.Crit = CRITERION.Num
-            WHERE CRITERION.Type = ?
-        )
-        ORDER BY REGION.Name, COUNTRY.Name
-    """,
-            (criterion_type,),
-        )
+        .execute(COUNTRIES_WITHOUT_CRITERION_TYPE_SQL, (criterion_type,))
         .fetchall()
     )
 
@@ -209,28 +198,26 @@ def countries_without_criterion_type(criterion_type: str = "N"):
 #   1) sitios que cumprem o tipo;
 #   2) paises com algum sitio FORA de (1);
 #   3) resultado: paises FORA de (2) e que tem sitios.
+COUNTRIES_WITH_ONLY_CRITERION_SQL = """
+    SELECT ID, Name
+    FROM COUNTRY
+    WHERE ID NOT IN (
+        SELECT LOCATED_IN.Country
+        FROM LOCATED_IN
+        WHERE LOCATED_IN.Site NOT IN (
+            SELECT APPLIES_TO.Site
+            FROM APPLIES_TO
+            JOIN CRITERION ON APPLIES_TO.Crit = CRITERION.Num
+            WHERE CRITERION.Type = ?
+        )
+    )
+    AND ID IN (SELECT Country FROM LOCATED_IN)
+    ORDER BY Name
+"""
 def countries_with_only_criterion_type(criterion_type: str = "N"):
     return (
         db.get_db()
-        .execute(
-            """
-        SELECT ID, Name
-        FROM COUNTRY
-        WHERE ID NOT IN (
-            SELECT LOCATED_IN.Country
-            FROM LOCATED_IN
-            WHERE LOCATED_IN.Site NOT IN (
-                SELECT APPLIES_TO.Site
-                FROM APPLIES_TO
-                JOIN CRITERION ON APPLIES_TO.Crit = CRITERION.Num
-                WHERE CRITERION.Type = ?
-            )
-        )
-        AND ID IN (SELECT Country FROM LOCATED_IN)
-        ORDER BY Name
-    """,
-            (criterion_type,),
-        )
+        .execute(COUNTRIES_WITH_ONLY_CRITERION_SQL, (criterion_type,))
         .fetchall()
     )
 
@@ -244,36 +231,34 @@ def countries_with_only_criterion_type(criterion_type: str = "N"):
 # No fim, fica com os pares cuja contagem e igual ao maximo da regiao.
 # Nota: a coluna chama-se "sites" e nao "num" porque o SQLite nao distingue
 # maiusculas de minusculas e confundiria com CRITERION.Num.
+MOST_FREQUENT_CRITERION_BY_REGION_SQL = """
+    WITH Counts AS (
+        SELECT REGION.ID AS RegionID, REGION.Name AS RegionName,
+                CRITERION.Num, CRITERION.Type, CRITERION.TypeLabel,
+                COUNT(DISTINCT SITE.UniqNum) AS sites
+        FROM REGION
+        JOIN COUNTRY ON REGION.ID = COUNTRY.Reg
+        JOIN LOCATED_IN ON COUNTRY.ID = LOCATED_IN.Country
+        JOIN SITE ON LOCATED_IN.Site = SITE.UniqNum
+        JOIN APPLIES_TO ON SITE.UniqNum = APPLIES_TO.Site
+        JOIN CRITERION ON APPLIES_TO.Crit = CRITERION.Num
+        GROUP BY REGION.ID, CRITERION.Num
+    ), Maxima AS (
+        SELECT RegionID, MAX(sites) AS max_sites
+        FROM Counts
+        GROUP BY RegionID
+    )
+    SELECT Counts.RegionID, Counts.RegionName,
+            Counts.Num, Counts.Type, Counts.TypeLabel, sites
+    FROM Counts
+    JOIN Maxima ON Counts.RegionID = Maxima.RegionID
+    WHERE max_sites >= ? AND sites = max_sites
+    ORDER BY Counts.RegionName
+"""
 def most_frequent_criterion_by_region(minimum_sites: int = 20):
     return (
         db.get_db()
-        .execute(
-            """
-        WITH Counts AS (
-            SELECT REGION.ID AS RegionID, REGION.Name AS RegionName,
-                   CRITERION.Num, CRITERION.Type, CRITERION.TypeLabel,
-                   COUNT(DISTINCT SITE.UniqNum) AS sites
-            FROM REGION
-            JOIN COUNTRY ON REGION.ID = COUNTRY.Reg
-            JOIN LOCATED_IN ON COUNTRY.ID = LOCATED_IN.Country
-            JOIN SITE ON LOCATED_IN.Site = SITE.UniqNum
-            JOIN APPLIES_TO ON SITE.UniqNum = APPLIES_TO.Site
-            JOIN CRITERION ON APPLIES_TO.Crit = CRITERION.Num
-            GROUP BY REGION.ID, CRITERION.Num
-        ), Maxima AS (
-            SELECT RegionID, MAX(sites) AS max_sites
-            FROM Counts
-            GROUP BY RegionID
-        )
-        SELECT Counts.RegionID, Counts.RegionName,
-               Counts.Num, Counts.Type, Counts.TypeLabel, sites
-        FROM Counts
-        JOIN Maxima ON Counts.RegionID = Maxima.RegionID
-        WHERE max_sites >= ? AND sites = max_sites
-        ORDER BY Counts.RegionName
-    """,
-            (minimum_sites,),
-        )
+        .execute(MOST_FREQUENT_CRITERION_BY_REGION_SQL, (minimum_sites,))
         .fetchall()
     )
 

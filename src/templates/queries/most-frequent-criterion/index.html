@@ -6,6 +6,8 @@ Mundial{% endblock %} {% block content %}
     O critério cumprido por mais sítios em cada região (com empates, aparecem todos).
 </p>
 
+{% include "queries/_sql.html" %}
+
 {% if region_criteria %}
 <h2>Resultados · {{ region_criteria|length }}</h2>
 <div class="overflow-auto">

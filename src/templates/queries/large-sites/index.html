@@ -7,6 +7,8 @@ endblock %} {% block content %}
     menor.
 </p>
 
+{% include "queries/_sql.html" %}
+
 {% if sites %}
 <h2>Resultados · {{ sites|length }}</h2>
 <div class="overflow-auto">

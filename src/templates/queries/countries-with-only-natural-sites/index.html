@@ -4,6 +4,8 @@ Mundial{% endblock %} {% block content %}
 <p class="subtitle">Consulta P09</p>
 <p class="lead">Países em que todos os sítios cumprem pelo menos um critério natural.</p>
 
+{% include "queries/_sql.html" %}
+
 {% if countries %}
 <h2>Resultados · {{ countries|length }}</h2>
 <div class="overflow-auto">
