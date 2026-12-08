@@ -1,5 +1,7 @@
 # Projeto
 
+[Repositório](https://github.com/mmroch4/university-database-project)
+
 ## Como rodar
 
 ```bash
@@ -28,10 +30,19 @@ A aplicação fica disponível em http://127.0.0.1:5000.
 
 ## Dependências
 
-- o openpyxl serve para o script de conversão de .xlsx em seed.sql
-- pypika para o script de conversão do .xlsx em seed.sql
-- o pandas é utilizado para gestão de dados
+| Pacote | Versão | Utilização | Documentação |
+|---|---|---|---|
+| Flask | 3.1.3 | Servidor web e comandos `init-db` / `seed-db` | [flask.palletsprojects.com](https://flask.palletsprojects.com/en/stable/) |
+| Jinja2 | 3.1.6 | Templates HTML | [jinja.palletsprojects.com](https://jinja.palletsprojects.com/en/stable/) |
+| pandas | 3.1.1 | Leitura do `dataset.xlsx` no script de conversão e gestão do dataset | [pandas.pydata.org/docs](https://pandas.pydata.org/docs/) |
+| openpyxl | 3.1.5 | Motor usado pelo pandas para ler arquivos `.xlsx` | [openpyxl.readthedocs.io](https://openpyxl.readthedocs.io/en/stable/) |
+| PyPika | 0.51.1 | Geração dos `INSERT` do `seed.sql` | [pypika.readthedocs.io](https://pypika.readthedocs.io/en/latest/) |
+| beautifulsoup4 | 4.15.0 | Remoção das tags HTML dos nomes dos sítios (`SanitizedName`) | [Beautiful Soup docs](https://www.crummy.com/software/BeautifulSoup/bs4/doc/) |
+| sqlite3 | (biblioteca padrão do Python) | Ligação à base de dados SQLite | [docs.python.org](https://docs.python.org/3/library/sqlite3.html) |
+
+As restantes bibliotecas estão no `requirements.txt`.
 
 ## Ferramentas
 
-- [DrawSQL](https://drawsql.app/draw)
+- [draw.io](https://www.drawio.com/)
+- [Google Sheets][https://docs.google.com/spreadsheets]
