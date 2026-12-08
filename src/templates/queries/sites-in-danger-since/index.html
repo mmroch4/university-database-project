@@ -1,14 +1,25 @@
-{% extends "base.html" %} {% block title %}P03 Em perigo desde 2015 · Património Mundial{%
-endblock %} {% block content %}
-<h1>Em perigo desde 2015</h1>
+{% extends "base.html" %}
+
+{% block title %}P03 Em perigo desde {% if errors %}um ano{% else %}{{ values.year }}{% endif %} · Património Mundial{% endblock %}
+
+{% block content %}
+<h1>Em perigo desde {% if errors %}um ano{% else %}{{ values.year }}{% endif %}</h1>
 <p class="subtitle">Consulta P03</p>
 <p class="lead">
-    Sítios que entraram na lista de perigo em 2015 ou depois e que ainda lá estão.
+    {% if errors %}
+    Sítios que entraram na lista de perigo a partir do ano indicado e que ainda lá estão.
+    {% else %}
+    Sítios que entraram na lista de perigo em {{ values.year }} ou depois e que ainda lá estão.
+    {% endif %}
 </p>
+
+{% include "queries/_query_form.html" %}
 
 {% include "queries/_sql.html" %}
 
-{% if sites %}
+{% if errors %}
+<p class="muted">Corrija os campos assinalados para ver os resultados.</p>
+{% elif sites %}
 <h2>Resultados · {{ sites|length }}</h2>
 <div class="overflow-auto">
     <table class="wikitable">

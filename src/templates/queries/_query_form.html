@@ -1,0 +1,52 @@
+<form class="query-form" method="get" action="{{ request.path }}" novalidate>
+    {% for f in spec %}
+    {% set error = errors.get(f.name) %}
+    {% if f.name in values %}
+        {% set current = values[f.name] %}
+    {% elif f.input_type == "select-multiple" %}
+        {% set current = request.args.getlist(f.name) %}
+    {% else %}
+        {% set current = request.args.get(f.name, '') %}
+    {% endif %}
+    <fieldset>
+        <label for="{{ f.name }}-input">{{ f.label }}</label>
+        <div class="field">
+            {% if f.input_type == "select" or f.input_type == "select-multiple" %}
+            {% set multiple = f.input_type == "select-multiple" %}
+            <select
+                id="{{ f.name }}-input"
+                name="{{ f.name }}"
+                {% if multiple %}multiple size="{{ f.size }}"{% endif %}
+                {% if error %}aria-invalid="true" aria-describedby="{{ f.name }}-error"{% endif %}
+            >
+                {% for value, text in f.options() %}
+                <option
+                    value="{{ value }}"
+                    {% if (multiple and value in current) or (not multiple and value == current) %}selected{% endif %}
+                >{{ text }}</option>
+                {% endfor %}
+            </select>
+            {% if multiple %}
+            <small class="field-hint">Ctrl/⌘ + clique para escolher vários.</small>
+            {% endif %}
+            {% else %}
+            <input
+                id="{{ f.name }}-input"
+                name="{{ f.name }}"
+                type="{{ f.input_type }}"
+                placeholder="Ex: {{ f.default }}"
+                value="{{ current }}"
+                {% if f.min is defined and f.min is not none %}min="{{ f.min }}"{% endif %}
+                {% if f.max is defined and f.max is not none %}max="{{ f.max }}"{% endif %}
+                {% if f.max_length is defined and f.max_length is not none %}maxlength="{{ f.max_length }}"{% endif %}
+                {% if error %}aria-invalid="true" aria-describedby="{{ f.name }}-error"{% endif %}
+            />
+            {% endif %}
+            {% if error %}
+            <small id="{{ f.name }}-error" class="field-error">{{ error }}</small>
+            {% endif %}
+        </div>
+    </fieldset>
+    {% endfor %}
+    <button type="submit">Pesquisar</button>
+</form>

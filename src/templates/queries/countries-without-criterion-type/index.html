@@ -1,12 +1,25 @@
-{% extends "base.html" %} {% block title %}P08 Países sem sítios naturais · Património Mundial{%
-endblock %} {% block content %}
-<h1>Países sem sítios naturais</h1>
+{% extends "base.html" %}
+
+{% block title %}P08 Países sem sítios com critério {% if errors %}de um tipo{% else %}{{ criterion_types[values.criterion_type]|lower }}{% endif %} · Património Mundial{% endblock %}
+
+{% block content %}
+<h1>Países sem sítios com critério {% if errors %}de um tipo{% else %}{{ criterion_types[values.criterion_type]|lower }}{% endif %}</h1>
 <p class="subtitle">Consulta P08</p>
-<p class="lead">Países que não têm nenhum sítio a cumprir um critério natural.</p>
+<p class="lead">
+    {% if errors %}
+    Países que não têm nenhum sítio a cumprir um critério do tipo indicado.
+    {% else %}
+    Países que não têm nenhum sítio a cumprir um critério {{ criterion_types[values.criterion_type]|lower }}.
+    {% endif %}
+</p>
+
+{% include "queries/_query_form.html" %}
 
 {% include "queries/_sql.html" %}
 
-{% if countries %}
+{% if errors %}
+<p class="muted">Corrija os campos assinalados para ver os resultados.</p>
+{% elif countries %}
 <h2>Resultados · {{ countries|length }}</h2>
 <div class="overflow-auto">
     <table class="wikitable">

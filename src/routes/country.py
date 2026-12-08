@@ -1,6 +1,7 @@
-from flask import Blueprint, abort, render_template
+from flask import Blueprint, abort, render_template, request
 
 from ..database import queries
+from ..forms import CRITERION_TYPE_CHOICES, IntField, SelectField, validate
 
 routes = Blueprint("country", __name__)
 
@@ -24,31 +25,61 @@ def get_country_detail(country_id):
     )
 
 
-@routes.get("/queries/countries-without-natural-sites")
-def get_countries_without_natural_sites():
-    countries = queries.countries_without_criterion_type("N")
+CRITERION_TYPE_SPEC = [
+    SelectField("criterion_type", "Tipo de critério", "N", CRITERION_TYPE_CHOICES),
+]
+
+
+@routes.get("/queries/countries-without-criterion-type")
+def get_countries_without_criterion_type():
+    values, errors = validate(CRITERION_TYPE_SPEC, request.args)
+
+    countries = [] if errors else queries.countries_without_criterion_type(**values)
+
     return render_template(
-        "queries/countries-without-natural-sites/index.html",
+        "queries/countries-without-criterion-type/index.html",
         countries=countries,
-        sql=queries.COUNTRIES_WITHOUT_CRITERION_TYPE_SQL
+        values=values,
+        errors=errors,
+        spec=CRITERION_TYPE_SPEC,
+        sql=queries.COUNTRIES_WITHOUT_CRITERION_TYPE_SQL,
+        criterion_types=dict(CRITERION_TYPE_CHOICES),
     )
 
 
-@routes.get("/queries/countries-with-only-natural-sites")
-def get_countries_with_only_natural_sites():
-    countries = queries.countries_with_only_criterion_type("N")
+@routes.get("/queries/countries-with-only-criterion-type")
+def get_countries_with_only_criterion_type():
+    values, errors = validate(CRITERION_TYPE_SPEC, request.args)
+
+    countries = [] if errors else queries.countries_with_only_criterion_type(**values)
+
     return render_template(
-        "queries/countries-with-only-natural-sites/index.html",
+        "queries/countries-with-only-criterion-type/index.html",
         countries=countries,
-        sql=queries.COUNTRIES_WITH_ONLY_CRITERION_SQL
+        values=values,
+        errors=errors,
+        spec=CRITERION_TYPE_SPEC,
+        sql=queries.COUNTRIES_WITH_ONLY_CRITERION_SQL,
+        criterion_types=dict(CRITERION_TYPE_CHOICES),
     )
 
 
-@routes.get("/queries/top-countries")
-def get_top_countries():
-    countries = queries.top_countries_by_site_count()
+TOP_COUNTRIES_BY_SITE_COUNT_SPEC = [
+    IntField("limit", "Número de países", 10, min=1),
+]
+
+
+@routes.get("/queries/top-countries-by-site-count")
+def get_top_countries_by_site_count():
+    values, errors = validate(TOP_COUNTRIES_BY_SITE_COUNT_SPEC, request.args)
+
+    countries = [] if errors else queries.top_countries_by_site_count(**values)
+
     return render_template(
-        "queries/top-countries/index.html",
+        "queries/top-countries-by-site-count/index.html",
         countries=countries,
-        sql=queries.TOP_COUNTRY_BY_SITE_SQL
+        values=values,
+        errors=errors,
+        spec=TOP_COUNTRIES_BY_SITE_COUNT_SPEC,
+        sql=queries.TOP_COUNTRY_BY_SITE_SQL,
     )

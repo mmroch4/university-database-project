@@ -1,6 +1,7 @@
-from flask import Blueprint, abort, render_template
+from flask import Blueprint, abort, render_template, request
 
 from ..database import queries
+from ..forms import IntField, validate
 
 routes = Blueprint("criterion", __name__)
 
@@ -24,11 +25,22 @@ def get_criterion_detail(criterion_num):
     )
 
 
-@routes.get("/queries/most-frequent-criterion")
-def get_most_frequent_criterion():
-    region_criteria = queries.most_frequent_criterion_by_region()
+MOST_FREQUENT_CRITERION_BY_REGION_SPEC = [
+    IntField("minimum_sites", "Mínimo de sítios", 20, min=0),
+]
+
+
+@routes.get("/queries/most-frequent-criterion-by-region")
+def get_most_frequent_criterion_by_region():
+    values, errors = validate(MOST_FREQUENT_CRITERION_BY_REGION_SPEC, request.args)
+
+    region_criteria = [] if errors else queries.most_frequent_criterion_by_region(**values)
+
     return render_template(
-        "queries/most-frequent-criterion/index.html",
+        "queries/most-frequent-criterion-by-region/index.html",
         region_criteria=region_criteria,
-        sql=queries.MOST_FREQUENT_CRITERION_BY_REGION_SQL
+        values=values,
+        errors=errors,
+        spec=MOST_FREQUENT_CRITERION_BY_REGION_SPEC,
+        sql=queries.MOST_FREQUENT_CRITERION_BY_REGION_SQL,
     )

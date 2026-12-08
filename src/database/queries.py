@@ -16,7 +16,7 @@ LARGE_SITES_SQL = """
     WHERE DateIn BETWEEN ? AND ? AND Area >= ?
     ORDER BY Area DESC
 """
-def large_sites(date_in_from: int = 1980, date_in_to: int = 1985, area=1_000_000):
+def large_sites(date_in_from: int, date_in_to: int, area: int):
     return (
         db.get_db()
         .execute(LARGE_SITES_SQL, (date_in_from, date_in_to, area))
@@ -33,7 +33,7 @@ SITES_WITH_NAME_CONTAINING_SQL = """
     WHERE Name LIKE ?
     ORDER BY DateIn DESC, Name
 """
-def find_sites_with_names_containing(word="Cathedral"):
+def find_sites_with_names_containing(word: str):
     scapped_word = f"%{word}%"
     return (
         db.get_db()
@@ -52,7 +52,7 @@ IN_DANGER_SINCE_SQL = """
     WHERE DANGER.End IS NULL AND DANGER.Start >= ?
     ORDER BY DANGER.Start, SITE.Name
 """
-def sites_in_danger_since(year: int = 2015):
+def sites_in_danger_since(year: int):
     return (
         db.get_db()
         .execute(IN_DANGER_SINCE_SQL, (year,))
@@ -73,7 +73,7 @@ TOP_COUNTRY_BY_SITE_SQL = """
     ORDER BY num DESC, COUNTRY.Name
     LIMIT ?
 """
-def top_countries_by_site_count(limit: int = 10):
+def top_countries_by_site_count(limit: int):
     return (
         db.get_db()
         .execute(TOP_COUNTRY_BY_SITE_SQL, (limit,))
@@ -98,12 +98,12 @@ SITES_IN_COUNTRIES_WITH_CRITERION_SQL = """
     WHERE COUNTRY.Name IN ({placeholders}) AND CRITERION.Type = ?
     ORDER BY COUNTRY.Name, SITE.Name
 """
-def sites_in_countries_with_criterion_type_sql(country_names: tuple = ("Portugal", "Spain")):
+def sites_in_countries_with_criterion_type_sql(country_names: list[str]):
     placeholders = ", ".join("?" for _ in country_names)
     return SITES_IN_COUNTRIES_WITH_CRITERION_SQL.format(placeholders=placeholders)
 def sites_in_countries_with_criterion_type(
-    country_names: tuple = ("Portugal", "Spain"),
-    criterion_type: str = "N",
+    country_names: list[str],
+    criterion_type: str,
 ):
     sql = sites_in_countries_with_criterion_type_sql(country_names)
     return (
@@ -154,7 +154,7 @@ REGIONS_WITH_SITES_SINCE_SQL = """
     HAVING COUNT(DISTINCT SITE.UniqNum) >= ?
     ORDER BY REGION.Name
 """
-def regions_with_sites_since(year: int = 2000, minimum_sites: int = 50):
+def regions_with_sites_since(year: int, minimum_sites: int):
     return (
         db.get_db()
         .execute(REGIONS_WITH_SITES_SINCE_SQL, (year, minimum_sites,))
@@ -183,7 +183,7 @@ COUNTRIES_WITHOUT_CRITERION_TYPE_SQL = """
     )
     ORDER BY REGION.Name, COUNTRY.Name
 """
-def countries_without_criterion_type(criterion_type: str = "N"):
+def countries_without_criterion_type(criterion_type: str):
     return (
         db.get_db()
         .execute(COUNTRIES_WITHOUT_CRITERION_TYPE_SQL, (criterion_type,))
@@ -214,7 +214,7 @@ COUNTRIES_WITH_ONLY_CRITERION_SQL = """
     AND ID IN (SELECT Country FROM LOCATED_IN)
     ORDER BY Name
 """
-def countries_with_only_criterion_type(criterion_type: str = "N"):
+def countries_with_only_criterion_type(criterion_type: str):
     return (
         db.get_db()
         .execute(COUNTRIES_WITH_ONLY_CRITERION_SQL, (criterion_type,))
@@ -255,7 +255,7 @@ MOST_FREQUENT_CRITERION_BY_REGION_SQL = """
     WHERE max_sites >= ? AND sites = max_sites
     ORDER BY Counts.RegionName
 """
-def most_frequent_criterion_by_region(minimum_sites: int = 20):
+def most_frequent_criterion_by_region(minimum_sites: int):
     return (
         db.get_db()
         .execute(MOST_FREQUENT_CRITERION_BY_REGION_SQL, (minimum_sites,))

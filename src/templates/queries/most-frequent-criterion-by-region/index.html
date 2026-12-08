@@ -1,14 +1,25 @@
-{% extends "base.html" %} {% block title %}P10 Critério mais frequente por região · Património
-Mundial{% endblock %} {% block content %}
+{% extends "base.html" %}
+
+{% block title %}P10 Critério mais frequente por região · Património Mundial{% endblock %}
+
+{% block content %}
 <h1>Critério mais frequente por região</h1>
 <p class="subtitle">Consulta P10</p>
 <p class="lead">
-    O critério cumprido por mais sítios em cada região (com empates, aparecem todos).
+    {% if errors %}
+    O critério cumprido por mais sítios em cada região (com empates, aparecem todos), só acima de um mínimo de sítios.
+    {% else %}
+    O critério cumprido por mais sítios em cada região (com empates, aparecem todos), só quando esse critério tem pelo menos {{ values.minimum_sites }} sítios.
+    {% endif %}
 </p>
+
+{% include "queries/_query_form.html" %}
 
 {% include "queries/_sql.html" %}
 
-{% if region_criteria %}
+{% if errors %}
+<p class="muted">Corrija os campos assinalados para ver os resultados.</p>
+{% elif region_criteria %}
 <h2>Resultados · {{ region_criteria|length }}</h2>
 <div class="overflow-auto">
     <table class="wikitable">

@@ -1,14 +1,25 @@
-{% extends "base.html" %} {% block title %}P02 Sítios com “Cathedral” no nome · Património
-Mundial{% endblock %} {% block content %}
-<h1>Sítios com “Cathedral” no nome</h1>
+{% extends "base.html" %}
+
+{% block title %}P02 Sítios com {% if errors %}uma palavra{% else %}“{{ values.word }}”{% endif %} no nome · Património Mundial{% endblock %}
+
+{% block content %}
+<h1>Sítios com {% if errors %}uma palavra{% else %}“{{ values.word }}”{% endif %} no nome</h1>
 <p class="subtitle">Consulta P02</p>
 <p class="lead">
-    Sítios cujo nome contém a palavra “Cathedral”, dos mais recentes para os mais antigos.
+    {% if errors %}
+    Sítios cujo nome contém a palavra indicada, dos mais recentes para os mais antigos.
+    {% else %}
+    Sítios cujo nome contém a palavra “{{ values.word }}”, dos mais recentes para os mais antigos.
+    {% endif %}
 </p>
+
+{% include "queries/_query_form.html" %}
 
 {% include "queries/_sql.html" %}
 
-{% if sites %}
+{% if errors %}
+<p class="muted">Corrija os campos assinalados para ver os resultados.</p>
+{% elif sites %}
 <h2>Resultados · {{ sites|length }}</h2>
 <div class="overflow-auto">
     <table class="wikitable">

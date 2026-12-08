@@ -1,12 +1,25 @@
-{% extends "base.html" %} {% block title %}P05 Sítios naturais em Portugal e Espanha · Património
-Mundial{% endblock %} {% block content %}
-<h1>Sítios naturais em Portugal e Espanha</h1>
+{% extends "base.html" %}
+
+{% block title %}P05 Sítios com critério {% if errors %}de um tipo{% else %}{{ criterion_types[values.criterion_type]|lower }} em {{ values.country_names|join(', ') }}{% endif %} · Património Mundial{% endblock %}
+
+{% block content %}
+<h1>Sítios com critério {% if errors %}de um tipo{% else %}{{ criterion_types[values.criterion_type]|lower }} em {{ values.country_names|join(', ') }}{% endif %}</h1>
 <p class="subtitle">Consulta P05</p>
-<p class="lead">Sítios em Portugal ou Espanha que cumprem pelo menos um critério natural.</p>
+<p class="lead">
+    {% if errors %}
+    Sítios nos países escolhidos que cumprem pelo menos um critério do tipo indicado.
+    {% else %}
+    Sítios em {{ values.country_names|join(', ') }} que cumprem pelo menos um critério {{ criterion_types[values.criterion_type]|lower }}.
+    {% endif %}
+</p>
+
+{% include "queries/_query_form.html" %}
 
 {% include "queries/_sql.html" %}
 
-{% if sites %}
+{% if errors %}
+<p class="muted">Corrija os campos assinalados para ver os resultados.</p>
+{% elif sites %}
 <h2>Resultados · {{ sites|length }}</h2>
 <div class="overflow-auto">
     <table class="wikitable">

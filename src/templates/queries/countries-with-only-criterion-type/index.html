@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}P09 Países só com sítios de critério {% if errors %}de um tipo{% else %}{{ criterion_types[values.criterion_type]|lower }}{% endif %} · Património Mundial{% endblock %}
+
+{% block content %}
+<h1>Países só com sítios de critério {% if errors %}de um tipo{% else %}{{ criterion_types[values.criterion_type]|lower }}{% endif %}</h1>
+<p class="subtitle">Consulta P09</p>
+<p class="lead">
+    {% if errors %}
+    Países em que todos os sítios cumprem pelo menos um critério do tipo indicado.
+    {% else %}
+    Países em que todos os sítios cumprem pelo menos um critério {{ criterion_types[values.criterion_type]|lower }}.
+    {% endif %}
+</p>
+
+{% include "queries/_query_form.html" %}
+
+{% include "queries/_sql.html" %}
+
+{% if errors %}
+<p class="muted">Corrija os campos assinalados para ver os resultados.</p>
+{% elif countries %}
+<h2>Resultados · {{ countries|length }}</h2>
+<div class="overflow-auto">
+    <table class="wikitable">
+        <thead>
+            <tr>
+                <th>País</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for country in countries %}
+            <tr>
+                <td>
+                    <a href="{{ url_for('country.get_country_detail', country_id=country.ID) }}"
+                        >{{ country.Name }}</a
+                    >
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<p class="muted">Sem resultados.</p>
+{% endif %} {% endblock %}

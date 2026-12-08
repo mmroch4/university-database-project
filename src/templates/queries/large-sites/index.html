@@ -1,15 +1,26 @@
-{% extends "base.html" %} {% block title %}P01 Sítios grandes, 1980 a 1985 · Património Mundial{%
-endblock %} {% block content %}
-<h1>Sítios grandes, 1980 a 1985</h1>
+{% extends "base.html" %}
+
+{% block title %}P01 Sítios grandes{% if not errors %}, {{ values.date_in_from }} a {{ values.date_in_to }}{% endif %} · Património Mundial{% endblock %}
+
+{% block content %}
+<h1>Sítios grandes{% if not errors %}, {{ values.date_in_from }} a {{ values.date_in_to }}{% endif %}</h1>
 <p class="subtitle">Consulta P01</p>
 <p class="lead">
-    Sítios inscritos entre 1980 e 1985 com área superior a 1 000 000 hectares, do maior para o
-    menor.
+    {% if errors %}
+    Sítios inscritos num intervalo de anos com área mínima indicada, do maior para o menor.
+    {% else %}
+    Sítios inscritos entre {{ values.date_in_from }} e {{ values.date_in_to }} com área superior ou
+    igual a {{ "{:,}".format(values.area)|replace(",", " ") }} hectares, do maior para o menor.
+    {% endif %}
 </p>
+
+{% include "queries/_query_form.html" %}
 
 {% include "queries/_sql.html" %}
 
-{% if sites %}
+{% if errors %}
+<p class="muted">Corrija os campos assinalados para ver os resultados.</p>
+{% elif sites %}
 <h2>Resultados · {{ sites|length }}</h2>
 <div class="overflow-auto">
     <table class="wikitable">

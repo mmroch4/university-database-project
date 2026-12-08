@@ -1,6 +1,7 @@
-from flask import Blueprint, abort, render_template
+from flask import Blueprint, abort, render_template, request
 
 from ..database import queries
+from ..forms import IntField, validate
 
 routes = Blueprint("region", __name__)
 
@@ -24,8 +25,23 @@ def get_region_detail(region_id):
     )
 
 
-@routes.get("/queries/recent-regions")
-def get_recent_regions():
-    regions = queries.regions_with_sites_since()
-    return render_template("queries/recent-regions/index.html", regions=regions, sql=queries.REGIONS_WITH_SITES_SINCE_SQL)
+REGIONS_WITH_SITES_SINCE_SPEC = [
+    IntField("year", "Inscritos desde (ano)", 2000, min=1978),
+    IntField("minimum_sites", "Mínimo de sítios", 50, min=0),
+]
 
+
+@routes.get("/queries/regions-with-sites-since")
+def get_regions_with_sites_since():
+    values, errors = validate(REGIONS_WITH_SITES_SINCE_SPEC, request.args)
+
+    regions = [] if errors else queries.regions_with_sites_since(**values)
+
+    return render_template(
+        "queries/regions-with-sites-since/index.html",
+        regions=regions,
+        values=values,
+        errors=errors,
+        spec=REGIONS_WITH_SITES_SINCE_SPEC,
+        sql=queries.REGIONS_WITH_SITES_SINCE_SQL,
+    )

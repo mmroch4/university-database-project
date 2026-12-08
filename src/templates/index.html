@@ -22,15 +22,15 @@
 
 <h2 id="consultas">Consultas</h2>
 <ol>
-    <li><a href="{{ url_for('sites.get_large_sites') }}">Sítios grandes, 1980 a 1985</a></li>
-    <li><a href="{{ url_for('sites.get_cathedral_sites') }}">Sítios com “Cathedral” no nome</a></li>
-    <li><a href="{{ url_for('sites.get_sites_in_danger_since_2015') }}">Em perigo desde 2015</a></li>
-    <li><a href="{{ url_for('country.get_top_countries') }}">Top 10 países com mais sítios</a></li>
-    <li><a href="{{ url_for('sites.get_iberian_natural_sites') }}">Sítios naturais em Portugal e Espanha</a></li>
+    <li><a href="{{ url_for('sites.get_large_sites') }}">Sítios grandes num intervalo de anos</a></li>
+    <li><a href="{{ url_for('sites.get_sites_with_name_containing') }}">Sítios com uma palavra no nome</a></li>
+    <li><a href="{{ url_for('sites.get_sites_in_danger_since') }}">Sítios em perigo desde um ano</a></li>
+    <li><a href="{{ url_for('country.get_top_countries_by_site_count') }}">Países com mais sítios</a></li>
+    <li><a href="{{ url_for('sites.get_sites_in_countries_with_criterion_type') }}">Sítios de um tipo de critério em países escolhidos</a></li>
     <li><a href="{{ url_for('sites.get_sites_by_decade') }}">Sítios por década</a></li>
-    <li><a href="{{ url_for('region.get_recent_regions') }}">Regiões com mais inscrições desde 2000</a></li>
-    <li><a href="{{ url_for('country.get_countries_without_natural_sites') }}">Países sem sítios naturais</a></li>
-    <li><a href="{{ url_for('country.get_countries_with_only_natural_sites') }}">Países só com sítios naturais</a></li>
-    <li><a href="{{ url_for('criterion.get_most_frequent_criterion') }}">Critério mais frequente por região</a></li>
+    <li><a href="{{ url_for('region.get_regions_with_sites_since') }}">Regiões com mais inscrições desde um ano</a></li>
+    <li><a href="{{ url_for('country.get_countries_without_criterion_type') }}">Países sem sítios de um tipo de critério</a></li>
+    <li><a href="{{ url_for('country.get_countries_with_only_criterion_type') }}">Países só com sítios de um tipo de critério</a></li>
+    <li><a href="{{ url_for('criterion.get_most_frequent_criterion_by_region') }}">Critério mais frequente por região</a></li>
 </ol>
 {% endblock %}
