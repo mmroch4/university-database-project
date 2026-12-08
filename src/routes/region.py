@@ -1,6 +1,6 @@
 from flask import Blueprint, abort, render_template, request
 
-from ..database import queries
+from ..database import db, queries
 from ..forms import IntField, validate
 
 routes = Blueprint("region", __name__)
@@ -43,5 +43,5 @@ def get_regions_with_sites_since():
         values=values,
         errors=errors,
         spec=REGIONS_WITH_SITES_SINCE_SPEC,
-        sql=queries.REGIONS_WITH_SITES_SINCE_SQL,
+        sql=queries.REGIONS_WITH_SITES_SINCE_SQL if errors else db.last_sql(),
     )

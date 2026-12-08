@@ -1,6 +1,6 @@
 from flask import Blueprint, abort, render_template, request
 
-from ..database import queries
+from ..database import db, queries
 from ..forms import IntField, validate
 
 routes = Blueprint("criterion", __name__)
@@ -42,5 +42,5 @@ def get_most_frequent_criterion_by_region():
         values=values,
         errors=errors,
         spec=MOST_FREQUENT_CRITERION_BY_REGION_SPEC,
-        sql=queries.MOST_FREQUENT_CRITERION_BY_REGION_SQL,
+        sql=queries.MOST_FREQUENT_CRITERION_BY_REGION_SQL if errors else db.last_sql(),
     )

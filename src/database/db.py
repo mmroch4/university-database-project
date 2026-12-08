@@ -13,8 +13,19 @@ def get_db():
         g.db.row_factory = sqlite3.Row
         # enable foreign key validation
         g.db.execute("PRAGMA foreign_keys = ON")
+        # guarda o ultimo SQL executado, ja com os paramentros "?" trocados pelos valores
+        # usamos ao mostrar o "SQL usado nesta consulta"
+        g.db.set_trace_callback(_remember_sql)
 
     return g.db
+
+
+def _remember_sql(statement):
+    g.last_sql = statement
+
+
+def last_sql():
+    return g.get("last_sql")
 
 
 def close_db(e=None):

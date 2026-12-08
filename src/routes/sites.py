@@ -1,6 +1,6 @@
 from flask import Blueprint, abort, render_template, request
 
-from ..database import queries
+from ..database import db, queries
 from ..forms import (
     CRITERION_TYPE_CHOICES,
     IntField,
@@ -64,7 +64,7 @@ def get_large_sites():
         values=values,
         errors=errors,
         spec=LARGE_SITES_SPEC,
-        sql=queries.LARGE_SITES_SQL,
+        sql=queries.LARGE_SITES_SQL if errors else db.last_sql(),
     )
 
 
@@ -85,7 +85,7 @@ def get_sites_with_name_containing():
         values=values,
         errors=errors,
         spec=SITES_WITH_NAME_CONTAINING_SPEC,
-        sql=queries.SITES_WITH_NAME_CONTAINING_SQL,
+        sql=queries.SITES_WITH_NAME_CONTAINING_SQL if errors else db.last_sql(),
     )
 
 
@@ -106,7 +106,7 @@ def get_sites_in_danger_since():
         values=values,
         errors=errors,
         spec=SITES_IN_DANGER_SINCE_SPEC,
-        sql=queries.IN_DANGER_SINCE_SQL,
+        sql=queries.IN_DANGER_SINCE_SQL if errors else db.last_sql(),
     )
 
 
@@ -134,7 +134,9 @@ def get_sites_in_countries_with_criterion_type():
         spec=SITES_IN_COUNTRIES_WITH_CRITERION_TYPE_SPEC,
         sql=queries.sites_in_countries_with_criterion_type_sql(
             values.get("country_names", SITES_IN_COUNTRIES_WITH_CRITERION_TYPE_SPEC[0].default)
-        ),
+        )
+        if errors
+        else db.last_sql(),
         criterion_types=dict(CRITERION_TYPE_CHOICES),
     )
 

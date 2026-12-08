@@ -1,6 +1,6 @@
 from flask import Blueprint, abort, render_template, request
 
-from ..database import queries
+from ..database import db, queries
 from ..forms import CRITERION_TYPE_CHOICES, IntField, SelectField, validate
 
 routes = Blueprint("country", __name__)
@@ -42,7 +42,7 @@ def get_countries_without_criterion_type():
         values=values,
         errors=errors,
         spec=CRITERION_TYPE_SPEC,
-        sql=queries.COUNTRIES_WITHOUT_CRITERION_TYPE_SQL,
+        sql=queries.COUNTRIES_WITHOUT_CRITERION_TYPE_SQL if errors else db.last_sql(),
         criterion_types=dict(CRITERION_TYPE_CHOICES),
     )
 
@@ -59,7 +59,7 @@ def get_countries_with_only_criterion_type():
         values=values,
         errors=errors,
         spec=CRITERION_TYPE_SPEC,
-        sql=queries.COUNTRIES_WITH_ONLY_CRITERION_SQL,
+        sql=queries.COUNTRIES_WITH_ONLY_CRITERION_SQL if errors else db.last_sql(),
         criterion_types=dict(CRITERION_TYPE_CHOICES),
     )
 
@@ -81,5 +81,5 @@ def get_top_countries_by_site_count():
         values=values,
         errors=errors,
         spec=TOP_COUNTRIES_BY_SITE_COUNT_SPEC,
-        sql=queries.TOP_COUNTRY_BY_SITE_SQL,
+        sql=queries.TOP_COUNTRY_BY_SITE_SQL if errors else db.last_sql(),
     )
