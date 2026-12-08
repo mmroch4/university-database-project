@@ -50,7 +50,7 @@ IN_DANGER_SINCE_SQL = """
     FROM SITE
     JOIN DANGER ON SITE.UniqNum = DANGER.Site
     WHERE DANGER.End IS NULL AND DANGER.Start >= ?
-    ORDER BY DANGER.Start, SITE.Name
+    ORDER BY DANGER.Start, SITE.SanitizedName
 """
 def sites_in_danger_since(year: int):
     return (
@@ -96,7 +96,7 @@ SITES_IN_COUNTRIES_WITH_CRITERION_SQL = """
     JOIN APPLIES_TO ON SITE.UniqNum = APPLIES_TO.Site
     JOIN CRITERION ON APPLIES_TO.Crit = CRITERION.Num
     WHERE COUNTRY.Name IN ({placeholders}) AND CRITERION.Type = ?
-    ORDER BY COUNTRY.Name, SITE.Name
+    ORDER BY COUNTRY.Name, SITE.SanitizedName
 """
 def sites_in_countries_with_criterion_type_sql(country_names: list[str]):
     placeholders = ", ".join("?" for _ in country_names)
@@ -280,7 +280,7 @@ def find_all_sites():
         .execute("""
         SELECT UniqNum, Name, DateIn, Area
         FROM SITE
-        ORDER BY Name
+        ORDER BY SanitizedName
     """)
         .fetchall()
     )
@@ -427,7 +427,7 @@ def find_sites_by_country(country_id: int):
         FROM SITE
         JOIN LOCATED_IN ON SITE.UniqNum = LOCATED_IN.Site
         WHERE LOCATED_IN.Country = ?
-        ORDER BY SITE.Name
+        ORDER BY SITE.SanitizedName
     """,
             (country_id,),
         )
@@ -522,7 +522,7 @@ def find_sites_by_criterion(criterion_num: int):
         FROM SITE
         JOIN APPLIES_TO ON SITE.UniqNum = APPLIES_TO.Site
         WHERE APPLIES_TO.Crit = ?
-        ORDER BY SITE.Name
+        ORDER BY SITE.SanitizedName
     """,
             (criterion_num,),
         )
