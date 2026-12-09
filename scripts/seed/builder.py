@@ -14,6 +14,7 @@ from seed.models import (
     Region,
     SecDate,
     Site,
+    SiteName,
 )
 from seed.resolve import resolve_matches
 from seed.sanitize import sanitize_row
@@ -22,6 +23,7 @@ from seed.sanitize import sanitize_row
 def generate_models(df: pandas.DataFrame):
     models = {
         "SITE": [],
+        "SITE_NAME": [],
         "DOSSIER": [],
         "DANGER": [],
         "SEC_DATE": [],
@@ -80,6 +82,7 @@ def generate_models(df: pandas.DataFrame):
             data["date_inscribed"],
         )
         models["SITE"].append(site)
+        models["SITE_NAME"].append(SiteName(site.unique_number, site.sanitized_name))
 
         # create Dossier entity
         dossier = Dossier(

@@ -28,10 +28,11 @@ def large_sites(date_in_from: int, date_in_to: int, area: int):
 # a palavra `word`? Ordenar por ano de inscricao decrescente e,
 # para anos iguais, pelo nome.
 SITES_WITH_NAME_CONTAINING_SQL = """
-    SELECT UniqNum, Name, DateIn
+    SELECT SITE.UniqNum, SITE.Name, SITE.DateIn
     FROM SITE
-    WHERE SanitizedName LIKE ?
-    ORDER BY DateIn DESC, Name
+    JOIN SITE_NAME ON SITE.UniqNum = SITE_NAME.Site
+    WHERE SITE_NAME.SanitizedName LIKE ?
+    ORDER BY SITE.DateIn DESC, SITE.Name
 """
 def find_sites_with_names_containing(word: str):
     scapped_word = f"%{word}%"
@@ -48,9 +49,10 @@ def find_sites_with_names_containing(word: str):
 IN_DANGER_SINCE_SQL = """
     SELECT SITE.UniqNum, SITE.Name, DANGER.Start
     FROM SITE
+    JOIN SITE_NAME ON SITE.UniqNum = SITE_NAME.Site
     JOIN DANGER ON SITE.UniqNum = DANGER.Site
     WHERE DANGER.End IS NULL AND DANGER.Start >= ?
-    ORDER BY DANGER.Start, SITE.SanitizedName
+    ORDER BY DANGER.Start, SITE_NAME.SanitizedName
 """
 def sites_in_danger_since(year: int):
     return (
@@ -91,12 +93,13 @@ SITES_IN_COUNTRIES_WITH_CRITERION_SQL = """
     SELECT DISTINCT SITE.UniqNum, SITE.Name,
         COUNTRY.ID AS CountryID, COUNTRY.Name AS CountryName
     FROM SITE
+    JOIN SITE_NAME ON SITE.UniqNum = SITE_NAME.Site
     JOIN LOCATED_IN ON SITE.UniqNum = LOCATED_IN.Site
     JOIN COUNTRY ON LOCATED_IN.Country = COUNTRY.ID
     JOIN APPLIES_TO ON SITE.UniqNum = APPLIES_TO.Site
     JOIN CRITERION ON APPLIES_TO.Crit = CRITERION.Num
     WHERE COUNTRY.Name IN ({placeholders}) AND CRITERION.Type = ?
-    ORDER BY COUNTRY.Name, SITE.SanitizedName
+    ORDER BY COUNTRY.Name, SITE_NAME.SanitizedName
 """
 def sites_in_countries_with_criterion_type_sql(country_names: list[str]):
     placeholders = ", ".join("?" for _ in country_names)
@@ -279,9 +282,10 @@ def find_all_sites():
     return (
         db.get_db()
         .execute("""
-        SELECT UniqNum, Name, DateIn, Area
+        SELECT SITE.UniqNum, SITE.Name, SITE.DateIn, SITE.Area
         FROM SITE
-        ORDER BY SanitizedName
+        JOIN SITE_NAME ON SITE.UniqNum = SITE_NAME.Site
+        ORDER BY SITE_NAME.SanitizedName
     """)
         .fetchall()
     )
@@ -292,9 +296,10 @@ def find_site_by_unique_num(unique_num: int):
         db.get_db()
         .execute(
             """
-        SELECT *
+        SELECT SITE.*, SITE_NAME.SanitizedName
         FROM SITE
-        WHERE UniqNum = ?
+        JOIN SITE_NAME ON SITE.UniqNum = SITE_NAME.Site
+        WHERE SITE.UniqNum = ?
     """,
             (unique_num,),
         )
@@ -375,10 +380,11 @@ def find_sites_by_name(term: str):
         db.get_db()
         .execute(
             """
-        SELECT UniqNum, Name, DateIn, Area
+        SELECT SITE.UniqNum, SITE.Name, SITE.DateIn, SITE.Area
         FROM SITE
-        WHERE SanitizedName LIKE ?
-        ORDER BY SanitizedName
+        JOIN SITE_NAME ON SITE.UniqNum = SITE_NAME.Site
+        WHERE SITE_NAME.SanitizedName LIKE ?
+        ORDER BY SITE_NAME.SanitizedName
     """,
             (f"%{term}%",),
         )
@@ -428,9 +434,10 @@ def find_sites_by_country(country_id: int):
             """
         SELECT SITE.UniqNum, SITE.Name, SITE.DateIn, SITE.Area
         FROM SITE
+        JOIN SITE_NAME ON SITE.UniqNum = SITE_NAME.Site
         JOIN LOCATED_IN ON SITE.UniqNum = LOCATED_IN.Site
         WHERE LOCATED_IN.Country = ?
-        ORDER BY SITE.SanitizedName
+        ORDER BY SITE_NAME.SanitizedName
     """,
             (country_id,),
         )
@@ -527,9 +534,10 @@ def find_sites_by_criterion(criterion_num: int):
             """
         SELECT SITE.UniqNum, SITE.Name, SITE.DateIn
         FROM SITE
+        JOIN SITE_NAME ON SITE.UniqNum = SITE_NAME.Site
         JOIN APPLIES_TO ON SITE.UniqNum = APPLIES_TO.Site
         WHERE APPLIES_TO.Crit = ?
-        ORDER BY SITE.SanitizedName
+        ORDER BY SITE_NAME.SanitizedName
     """,
             (criterion_num,),
         )

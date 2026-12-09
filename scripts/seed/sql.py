@@ -13,7 +13,12 @@ def generate_seed(data: pandas.DataFrame):
     sql += generate_table_seed(
         "SITE",
         models["SITE"],
-        ("UniqNum", "Name", "SanitizedName", "Desc", "Just", "Lat", "Long", "Area", "DateIn"),
+        ("UniqNum", "Name", "Desc", "Just", "Lat", "Long", "Area", "DateIn"),
+    )
+    sql += generate_table_seed(
+        "SITE_NAME",
+        models["SITE_NAME"],
+        ("Site", "SanitizedName"),
     )
     sql += generate_table_seed(
         "REGION",

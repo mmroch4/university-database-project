@@ -31,6 +31,18 @@ class Criterion:
         }
 
 
+class SiteName:
+    def __init__(self, site: int, sanitized_name: str):
+        self.site = site
+        self.sanitized_name = sanitized_name
+
+    def to_row(self):
+        return {
+            "Site": self.site,
+            "SanitizedName": self.sanitized_name,
+        }
+
+
 class Site:
     def __init__(
         self,
@@ -58,7 +70,6 @@ class Site:
         return {
             "UniqNum": self.unique_number,
             "Name": self.name,
-            "SanitizedName": self.sanitized_name,
             "Desc": self.description,
             "Lat": self.latitude,
             "Long": self.longitude,
