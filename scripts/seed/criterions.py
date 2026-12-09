@@ -1,4 +1,9 @@
-from seed.models import Criterion
+from seed.models import Criterion, CriterionType
+
+CRITERION_TYPES = [
+    CriterionType("C", "Cultural"),
+    CriterionType("N", "Natural"),
+]
 
 CRITERIONS = {
     "C1": Criterion(

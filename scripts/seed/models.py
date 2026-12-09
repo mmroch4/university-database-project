@@ -1,6 +1,18 @@
 from seed.utils import html_to_text
 
 
+class CriterionType:
+    def __init__(self, type: str, label: str):
+        self.type = type.strip()
+        self.label = label.strip()
+
+    def to_row(self):
+        return {
+            "Type": self.type,
+            "Label": self.label,
+        }
+
+
 class Criterion:
     def __init__(self, label: str, id: int, type: str, description: str):
         self.label = label.strip()
@@ -8,18 +20,13 @@ class Criterion:
         self.type = type.strip()
         self.description = description.strip()
 
-        if type == "C":
-            self.type_label = "Cultural"
-        elif type == "N":
-            self.type_label = "Natural"
-        else:
+        if self.type not in ("C", "N"):
             raise ValueError("CRITERION: Invalid criterion type: " + type)
 
     def to_row(self):
         return {
             "Num": self.id,
             "Type": self.type,
-            "TypeLabel": self.type_label,
             "Descr": self.description,
         }
 

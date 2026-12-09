@@ -234,7 +234,7 @@ def countries_with_only_criterion_type(criterion_type: str):
 MOST_FREQUENT_CRITERION_BY_REGION_SQL = """
     WITH Counts AS (
         SELECT REGION.ID AS RegionID, REGION.Name AS RegionName,
-                CRITERION.Num, CRITERION.Type, CRITERION.TypeLabel,
+                CRITERION.Num, CRITERION.Type, CRITERION_TYPE.Label AS TypeLabel,
                 COUNT(DISTINCT SITE.UniqNum) AS sites
         FROM REGION
         JOIN COUNTRY ON REGION.ID = COUNTRY.Reg
@@ -242,6 +242,7 @@ MOST_FREQUENT_CRITERION_BY_REGION_SQL = """
         JOIN SITE ON LOCATED_IN.Site = SITE.UniqNum
         JOIN APPLIES_TO ON SITE.UniqNum = APPLIES_TO.Site
         JOIN CRITERION ON APPLIES_TO.Crit = CRITERION.Num
+        JOIN CRITERION_TYPE ON CRITERION.Type = CRITERION_TYPE.Type
         GROUP BY REGION.ID, CRITERION.Num
     ), Maxima AS (
         SELECT RegionID, MAX(sites) AS max_sites
@@ -324,9 +325,11 @@ def find_criteria_by_site(unique_num: int):
         db.get_db()
         .execute(
             """
-        SELECT CRITERION.Num, CRITERION.Type, CRITERION.TypeLabel, CRITERION.Descr
+        SELECT CRITERION.Num, CRITERION.Type, CRITERION_TYPE.Label AS TypeLabel,
+                CRITERION.Descr
         FROM APPLIES_TO
         JOIN CRITERION ON APPLIES_TO.Crit = CRITERION.Num
+        JOIN CRITERION_TYPE ON CRITERION.Type = CRITERION_TYPE.Type
         WHERE APPLIES_TO.Site = ?
         ORDER BY CRITERION.Num
     """,
@@ -490,9 +493,11 @@ def find_all_criteria():
     return (
         db.get_db()
         .execute("""
-        SELECT Num, Type, TypeLabel, Descr
+        SELECT CRITERION.Num, CRITERION.Type, CRITERION_TYPE.Label AS TypeLabel,
+                CRITERION.Descr
         FROM CRITERION
-        ORDER BY Num
+        JOIN CRITERION_TYPE ON CRITERION.Type = CRITERION_TYPE.Type
+        ORDER BY CRITERION.Num
     """)
         .fetchall()
     )
@@ -503,9 +508,11 @@ def find_criterion_by_num(criterion_num: int):
         db.get_db()
         .execute(
             """
-        SELECT Num, Type, TypeLabel, Descr
+        SELECT CRITERION.Num, CRITERION.Type, CRITERION_TYPE.Label AS TypeLabel,
+                CRITERION.Descr
         FROM CRITERION
-        WHERE Num = ?
+        JOIN CRITERION_TYPE ON CRITERION.Type = CRITERION_TYPE.Type
+        WHERE CRITERION.Num = ?
     """,
             (criterion_num,),
         )

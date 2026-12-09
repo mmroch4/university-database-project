@@ -21,9 +21,14 @@ def generate_seed(data: pandas.DataFrame):
         ("ID", "Name"),
     )
     sql += generate_table_seed(
+        "CRITERION_TYPE",
+        models["CRITERION_TYPE"],
+        ("Type", "Label"),
+    )
+    sql += generate_table_seed(
         "CRITERION",
         models["CRITERION"],
-        ("Num", "Type", "TypeLabel", "Descr"),
+        ("Num", "Type", "Descr"),
     )
     sql += generate_table_seed(
         "DOSSIER",

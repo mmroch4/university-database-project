@@ -2,7 +2,7 @@ from itertools import batched
 
 import pandas
 
-from seed.criterions import CRITERIONS
+from seed.criterions import CRITERION_TYPES, CRITERIONS
 from seed.models import (
     ISO,
     UDNP,
@@ -30,9 +30,13 @@ def generate_models(df: pandas.DataFrame):
         "UDNP": [],
         "ISO": [],
         "LOCATED_IN": [],
+        "CRITERION_TYPE": [],
         "CRITERION": [],
         "APPLIES_TO": [],
     }
+
+    for ct in CRITERION_TYPES:
+        models["CRITERION_TYPE"].append(ct)
 
     for c in CRITERIONS.values():
         models["CRITERION"].append(c)
