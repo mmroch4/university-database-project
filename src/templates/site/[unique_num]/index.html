@@ -31,6 +31,12 @@ types|length > 1 else (types[0] if types else '') %}
             <td>{{ site.DateIn }}</td>
         </tr>
         <tr>
+            <th scope="row">Datas secundárias</th>
+            <td>
+                {% for sec_date in secondary_dates %}{{ sec_date.Date }}{% if not loop.last %}, {% endif %}{% else %}—{% endfor %}
+            </td>
+        </tr>
+        <tr>
             <th scope="row">Área</th>
             <td>
                 {{ ("{:,.0f}" if site.Area >= 100 else "{:,.2f}").format(site.Area)|replace(",", "

@@ -31,10 +31,12 @@ def get_site_detail(unique_num):
     criterions = queries.find_criteria_by_site(unique_num)
     danger_periods = queries.find_danger_periods_by_site(unique_num)
     dossier = queries.find_dossier_by_site(unique_num)
+    secondary_dates = queries.find_secondary_dates_by_site(unique_num)
 
     return render_template(
         "site/[unique_num]/index.html",
         site=site,
+        secondary_dates=secondary_dates,
         countries=countries,
         criterions=criterions,
         danger_periods=danger_periods,

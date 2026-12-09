@@ -360,6 +360,22 @@ def find_danger_periods_by_site(unique_num: int):
     )
 
 
+def find_secondary_dates_by_site(unique_num: int):
+    return (
+        db.get_db()
+        .execute(
+            """
+        SELECT Date
+        FROM SEC_DATE
+        WHERE Site = ?
+        ORDER BY Date
+    """,
+            (unique_num,),
+        )
+        .fetchall()
+    )
+
+
 def find_dossier_by_site(unique_num: int):
     return (
         db.get_db()
