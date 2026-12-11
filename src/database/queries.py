@@ -18,8 +18,7 @@ LARGE_SITES_SQL = """
 """
 def large_sites(date_in_from: int, date_in_to: int, area: int):
     return (
-        db.get_db()
-        .execute(LARGE_SITES_SQL, (date_in_from, date_in_to, area))
+        db.execute(LARGE_SITES_SQL, (date_in_from, date_in_to, area))
         .fetchall()
     )
 
@@ -37,8 +36,7 @@ SITES_WITH_NAME_CONTAINING_SQL = """
 def find_sites_with_names_containing(word: str):
     scapped_word = f"%{word}%"
     return (
-        db.get_db()
-        .execute(SITES_WITH_NAME_CONTAINING_SQL, (scapped_word,))
+        db.execute(SITES_WITH_NAME_CONTAINING_SQL, (scapped_word,))
         .fetchall()
     )
 
@@ -56,8 +54,7 @@ IN_DANGER_SINCE_SQL = """
 """
 def sites_in_danger_since(year: int):
     return (
-        db.get_db()
-        .execute(IN_DANGER_SINCE_SQL, (year,))
+        db.execute(IN_DANGER_SINCE_SQL, (year,))
         .fetchall()
     )
 
@@ -77,8 +74,7 @@ TOP_COUNTRY_BY_SITE_SQL = """
 """
 def top_countries_by_site_count(limit: int):
     return (
-        db.get_db()
-        .execute(TOP_COUNTRY_BY_SITE_SQL, (limit,))
+        db.execute(TOP_COUNTRY_BY_SITE_SQL, (limit,))
         .fetchall()
     )
 
@@ -110,8 +106,7 @@ def sites_in_countries_with_criterion_type(
 ):
     sql = sites_in_countries_with_criterion_type_sql(country_names)
     return (
-        db.get_db()
-        .execute(sql, (*country_names, criterion_type))
+        db.execute(sql, (*country_names, criterion_type))
         .fetchall()
     )
 
@@ -131,8 +126,7 @@ SITES_BY_DECADE_SQL = """
 """
 def sites_by_decade():
     return (
-        db.get_db()
-        .execute(SITES_BY_DECADE_SQL)
+        db.execute(SITES_BY_DECADE_SQL)
         .fetchall()
     )
 
@@ -159,8 +153,7 @@ REGIONS_WITH_SITES_SINCE_SQL = """
 """
 def regions_with_sites_since(year: int, minimum_sites: int):
     return (
-        db.get_db()
-        .execute(REGIONS_WITH_SITES_SINCE_SQL, (year, minimum_sites,))
+        db.execute(REGIONS_WITH_SITES_SINCE_SQL, (year, minimum_sites,))
         .fetchall()
     )
 
@@ -188,8 +181,7 @@ COUNTRIES_WITHOUT_CRITERION_TYPE_SQL = """
 """
 def countries_without_criterion_type(criterion_type: str):
     return (
-        db.get_db()
-        .execute(COUNTRIES_WITHOUT_CRITERION_TYPE_SQL, (criterion_type,))
+        db.execute(COUNTRIES_WITHOUT_CRITERION_TYPE_SQL, (criterion_type,))
         .fetchall()
     )
 
@@ -219,8 +211,7 @@ COUNTRIES_WITH_ONLY_CRITERION_SQL = """
 """
 def countries_with_only_criterion_type(criterion_type: str):
     return (
-        db.get_db()
-        .execute(COUNTRIES_WITH_ONLY_CRITERION_SQL, (criterion_type,))
+        db.execute(COUNTRIES_WITH_ONLY_CRITERION_SQL, (criterion_type,))
         .fetchall()
     )
 
@@ -261,8 +252,7 @@ MOST_FREQUENT_CRITERION_BY_REGION_SQL = """
 """
 def most_frequent_criterion_by_region(minimum_sites: int):
     return (
-        db.get_db()
-        .execute(MOST_FREQUENT_CRITERION_BY_REGION_SQL, (minimum_sites,))
+        db.execute(MOST_FREQUENT_CRITERION_BY_REGION_SQL, (minimum_sites,))
         .fetchall()
     )
 
@@ -280,8 +270,7 @@ def most_frequent_criterion_by_region(minimum_sites: int):
 
 def find_all_sites():
     return (
-        db.get_db()
-        .execute("""
+        db.execute("""
         SELECT SITE.UniqNum, SITE.Name, SITE.DateIn, SITE.Area
         FROM SITE
         JOIN SITE_NAME ON SITE.UniqNum = SITE_NAME.Site
@@ -293,8 +282,7 @@ def find_all_sites():
 
 def find_site_by_unique_num(unique_num: int):
     return (
-        db.get_db()
-        .execute(
+        db.execute(
             """
         SELECT SITE.*, SITE_NAME.SanitizedName
         FROM SITE
@@ -309,8 +297,7 @@ def find_site_by_unique_num(unique_num: int):
 
 def find_countries_by_site(unique_num: int):
     return (
-        db.get_db()
-        .execute(
+        db.execute(
             """
         SELECT COUNTRY.ID, COUNTRY.Name, REGION.ID AS RegionID, REGION.Name AS RegionName
         FROM LOCATED_IN
@@ -327,8 +314,7 @@ def find_countries_by_site(unique_num: int):
 
 def find_criteria_by_site(unique_num: int):
     return (
-        db.get_db()
-        .execute(
+        db.execute(
             """
         SELECT CRITERION.Num, CRITERION.Type, CRITERION_TYPE.Label AS TypeLabel,
                 CRITERION.Descr
@@ -346,8 +332,7 @@ def find_criteria_by_site(unique_num: int):
 
 def find_danger_periods_by_site(unique_num: int):
     return (
-        db.get_db()
-        .execute(
+        db.execute(
             """
         SELECT Period, Start, End
         FROM DANGER
@@ -362,8 +347,7 @@ def find_danger_periods_by_site(unique_num: int):
 
 def find_secondary_dates_by_site(unique_num: int):
     return (
-        db.get_db()
-        .execute(
+        db.execute(
             """
         SELECT Date
         FROM SEC_DATE
@@ -378,8 +362,7 @@ def find_secondary_dates_by_site(unique_num: int):
 
 def find_dossier_by_site(unique_num: int):
     return (
-        db.get_db()
-        .execute(
+        db.execute(
             """
         SELECT Site, IdNo, RevBis
         FROM DOSSIER
@@ -393,8 +376,7 @@ def find_dossier_by_site(unique_num: int):
 
 def find_sites_by_name(term: str):
     return (
-        db.get_db()
-        .execute(
+        db.execute(
             """
         SELECT SITE.UniqNum, SITE.Name, SITE.DateIn, SITE.Area
         FROM SITE
@@ -413,8 +395,7 @@ def find_sites_by_name(term: str):
 
 def find_all_countries():
     return (
-        db.get_db()
-        .execute("""
+        db.execute("""
         SELECT COUNTRY.ID, COUNTRY.Name, REGION.ID AS RegionID, REGION.Name AS RegionName
         FROM COUNTRY
         JOIN REGION ON COUNTRY.Reg = REGION.ID
@@ -426,8 +407,7 @@ def find_all_countries():
 
 def find_country_by_id(country_id: int):
     return (
-        db.get_db()
-        .execute(
+        db.execute(
             """
         SELECT COUNTRY.ID, COUNTRY.Name, COUNTRY.Reg, REGION.Name AS RegionName,
                ISO.ISO, UDNP.UDNP
@@ -445,8 +425,7 @@ def find_country_by_id(country_id: int):
 
 def find_sites_by_country(country_id: int):
     return (
-        db.get_db()
-        .execute(
+        db.execute(
             """
         SELECT SITE.UniqNum, SITE.Name, SITE.DateIn, SITE.Area
         FROM SITE
@@ -466,8 +445,7 @@ def find_sites_by_country(country_id: int):
 
 def find_all_regions():
     return (
-        db.get_db()
-        .execute("""
+        db.execute("""
         SELECT ID, Name
         FROM REGION
         ORDER BY Name
@@ -478,8 +456,7 @@ def find_all_regions():
 
 def find_region_by_id(region_id: int):
     return (
-        db.get_db()
-        .execute(
+        db.execute(
             """
         SELECT ID, Name
         FROM REGION
@@ -493,8 +470,7 @@ def find_region_by_id(region_id: int):
 
 def find_countries_by_region(region_id: int):
     return (
-        db.get_db()
-        .execute(
+        db.execute(
             """
         SELECT COUNTRY.ID, COUNTRY.Name, COUNT(LOCATED_IN.Site) AS TotalSites
         FROM COUNTRY
@@ -514,8 +490,7 @@ def find_countries_by_region(region_id: int):
 
 def find_all_criteria():
     return (
-        db.get_db()
-        .execute("""
+        db.execute("""
         SELECT CRITERION.Num, CRITERION.Type, CRITERION_TYPE.Label AS TypeLabel,
                 CRITERION.Descr
         FROM CRITERION
@@ -528,8 +503,7 @@ def find_all_criteria():
 
 def find_criterion_by_num(criterion_num: int):
     return (
-        db.get_db()
-        .execute(
+        db.execute(
             """
         SELECT CRITERION.Num, CRITERION.Type, CRITERION_TYPE.Label AS TypeLabel,
                 CRITERION.Descr
@@ -545,8 +519,7 @@ def find_criterion_by_num(criterion_num: int):
 
 def find_sites_by_criterion(criterion_num: int):
     return (
-        db.get_db()
-        .execute(
+        db.execute(
             """
         SELECT SITE.UniqNum, SITE.Name, SITE.DateIn
         FROM SITE

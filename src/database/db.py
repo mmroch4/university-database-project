@@ -1,3 +1,5 @@
+import logging
+import re
 import sqlite3
 
 import click
@@ -22,6 +24,13 @@ def get_db():
 
 def _remember_sql(statement):
     g.last_sql = statement
+    # tal como no db.py do modelo: mostra cada SQL executado no terminal
+    logging.info("SQL: {}".format(re.sub(r"\s+", " ", statement).strip()))
+
+
+def execute(sql, args=None):
+    # mesma assinatura do db.execute(sql, args) do modelo
+    return get_db().execute(sql, args) if args is not None else get_db().execute(sql)
 
 
 def last_sql():

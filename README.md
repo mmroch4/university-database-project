@@ -16,8 +16,11 @@ pip install -r requirements.txt
 flask --app src.app init-db
 flask --app src.app seed-db
 
-# 4. Iniciar o servidor
-flask --app src.app run --debug
+# 4. (Opcional) Testar o acesso à BD, listando o conteúdo de uma tabela
+python3 test_db_connection.py NOME_DE_UMA_TABELA
+
+# 5. Iniciar o servidor
+python3 server.py
 ```
 
 > Para gerar o arquivo `src/database/seed.sql`, insira na raíz do repositório um ficheiro `.xlsx` contendo o dataset válido.
@@ -26,7 +29,9 @@ flask --app src.app run --debug
 
 Os comandos devem ser executados na raiz do projeto (fora da pasta `src/`).
 
-A aplicação fica disponível em http://127.0.0.1:5000.
+A aplicação fica disponível em http://127.0.0.1:9000 (ou http://localhost:9000). Cada SQL executado é mostrado no terminal.
+
+A base de dados é o ficheiro `src/database/unesco.db` (configurado em `src/config.py`).
 
 ## Dependências
 
